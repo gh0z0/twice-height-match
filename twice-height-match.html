@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>TWICE Height Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Baloo 2", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #54303f;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.8) 0 46px, transparent 47px),
+      radial-gradient(circle at 88% 22%, rgba(255,255,255,.6) 0 34px, transparent 35px),
+      radial-gradient(circle at 78% 88%, rgba(255,255,255,.55) 0 52px, transparent 53px),
+      radial-gradient(rgba(38,150,140,.15) 2.2px, transparent 2.6px),
+      linear-gradient(165deg, #d9f2ff 0%, #e4f7ea 42%, #fff1d6 78%, #ffe3c2 100%);
+    background-size: auto, auto, auto, 26px 26px, auto;
+    min-height: 100dvh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, select { font-family: inherit; cursor: pointer; }
+  main { max-width: 780px; margin: 0 auto; padding: 12px 14px 24px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px; direction: ltr;
+    background: rgba(255,255,255,.72); border: 2px solid #fff;
+    padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 13.5px; color: #0f766e;
+    box-shadow: 0 4px 14px rgba(20,120,110,.16);
+  }
+  .brand .heart { color: #ff5fa2; font-size: 17px; line-height: 1; }
+  .lang-wrap { position: relative; }
+  .lang-wrap select {
+    appearance: none; -webkit-appearance: none; border: 2px solid #fff;
+    background: rgba(255,255,255,.85); color: #2f6f63; font-weight: 800; font-size: 13.5px;
+    padding: 8px 32px 9px 16px; border-radius: 999px; min-height: 44px;
+    box-shadow: 0 4px 14px rgba(20,120,110,.16); outline: none;
+  }
+  [dir="rtl"] .lang-wrap select { padding: 9px 16px 9px 34px; }
+  .lang-wrap::after {
+    content: "▾"; position: absolute; top: 50%; transform: translateY(-54%);
+    inset-inline-end: 14px; color: #0f766e; pointer-events: none; font-size: 15px;
+  }
+
+  /* ---------- hero result card ---------- */
+  .hero {
+    margin-top: 14px; text-align: center; position: relative; overflow: hidden;
+    background: rgba(255,255,255,.78); border: 3px solid #fff; border-radius: 34px;
+    padding: 16px 16px 15px; box-shadow: 0 14px 34px rgba(20,120,110,.16);
+  }
+  .hero::before, .hero::after {
+    content: "♥"; position: absolute; color: rgba(255,160,90,.4); font-size: 30px; line-height: 1;
+  }
+  .hero::before { top: 14px; inset-inline-start: 18px; transform: rotate(-14deg); }
+  .hero::after { bottom: 16px; inset-inline-end: 18px; transform: rotate(12deg); font-size: 24px; }
+  .kicker { margin: 0; font-size: 14.5px; font-weight: 800; color: #d96c2c; }
+  .kicker b { color: #c2185b; }
+  .lead { margin: 8px 0 0; font-size: clamp(15px, 4vw, 18px); font-weight: 700; color: #7a5a4a; }
+  h1 {
+    margin: 0; line-height: 1.25; font-weight: 900; font-size: clamp(44px, 12.5vw, 76px);
+    background: linear-gradient(92deg, #f59e6c, #ff5fa2 60%, #e91e7f);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .match-meta { margin: 0; font-size: clamp(13.5px,3.8vw,16px); font-weight: 800; color: #c2185b; }
+  .also { margin: 4px 0 0; font-size: clamp(12.5px,3.6vw,15px); font-weight: 700; color: #9a6474; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }
+  .chip {
+    background: #fff; border: 2px solid #ffd9ae; color: #7a3049;
+    font-size: clamp(12.5px, 3.6vw, 14.5px); font-weight: 800;
+    padding: 6px 12px; border-radius: 999px; box-shadow: 0 3px 10px rgba(20,120,110,.10);
+  }
+  .chip.main { background: linear-gradient(92deg, #ffb37e, #ff5fa2); border-color: transparent; color: #fff; }
+
+  /* ---------- scrolling stage ---------- */
+  .stage-card {
+    margin-top: 16px; background: rgba(255,255,255,.55); border: 3px solid #fff;
+    border-radius: 34px; padding: 14px 0 8px; box-shadow: 0 14px 34px rgba(20,120,110,.14);
+    overflow: hidden;
+  }
+  .swipe-hint { text-align: center; margin: 0 12px 2px; font-size: 13px; font-weight: 800; color: #2f7f73; }
+  .scroller {
+    overflow-x: auto; overflow-y: hidden; direction: ltr;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    scroll-snap-type: x proximity; cursor: grab;
+  }
+  .scroller::-webkit-scrollbar { display: none; }
+  .scroller.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .track {
+    position: relative; display: flex; align-items: flex-end; gap: 30px;
+    width: max-content; min-width: 100%; padding: 34px 42px 12px;
+  }
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 76px; height: 14px; border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255,179,126,.0), rgba(255,183,126,.55) 8%, rgba(255,183,126,.55) 92%, rgba(255,183,126,0));
+  }
+  .dashline {
+    position: absolute; left: 10px; right: 10px; height: 0; z-index: 1; pointer-events: none;
+    border-top: 3px dashed rgba(233,30,127,.55);
+    transition: bottom .35s cubic-bezier(.34,1.3,.5,1);
+  }
+  .dashline .tag {
+    position: absolute; left: 2px; top: -14px; background: #e91e7f; color: #fff;
+    font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; direction: ltr;
+    box-shadow: 0 3px 8px rgba(233,30,127,.35);
+  }
+  .col {
+    position: relative; z-index: 2; flex: none; width: 118px; scroll-snap-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .badge {
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+    background: #e91e7f; color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    padding: 3px 12px; border-radius: 999px; box-shadow: 0 4px 10px rgba(233,30,127,.35);
+    opacity: 0; visibility: hidden; transition: opacity .25s; z-index: 6;
+  }
+  .col.closest .badge, .col.you .badge { opacity: 1; visibility: visible; }
+  .col.you .badge { background: linear-gradient(92deg, #f59e6c, #ff5fa2); transform: translateX(-50%) rotate(3deg); }
+
+  /* chibi character: base design 220px tall, scaled uniformly (head
+     included) so every figure's height is truly proportional to her
+     cm on one shared px-per-cm scale, exactly like the duo figures */
+  .char-wrap {
+    position: relative; flex: none;
+    transition: width .35s cubic-bezier(.34,1.3,.5,1), height .35s cubic-bezier(.34,1.3,.5,1);
+  }
+  .char {
+    position: absolute; bottom: 0; left: 50%; width: 82px; height: 220px;
+    display: flex; flex-direction: column; align-items: center;
+    transform-origin: bottom center;
+    transition: transform .35s cubic-bezier(.34,1.3,.5,1);
+  }
+  .char .hairback {
+    position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+    width: 66px; height: 120px;
+    background: var(--hair); border-radius: 999px 999px 24px 24px; z-index: 1;
+  }
+  .char.hair-medium .hairback { width: 67px; height: 92px; }
+  .char.hair-bob .hairback { width: 70px; height: 76px; border-radius: 999px 999px 28px 28px; }
+  .char.hair-short .hairback { width: 64px; height: 66px; border-radius: 999px 999px 26px 26px; }
+  .char.male .hairback { display: none; }
+  .char .headc {
+    position: relative; z-index: 3; flex: none; width: 56px; height: 54px; border-radius: 50%;
+    background: var(--skin, #ffe9d6); margin-bottom: -6px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.05);
+  }
+  .char .haircap {
+    position: absolute; inset: -2px -2px auto -2px; height: 44%;
+    background: var(--hair); border-radius: 999px 999px 48% 48%;
+  }
+  .char.male .haircap { height: 34%; border-radius: 999px 999px 32% 32%; }
+  /* straight fringe (Jeongyeon, Momo, Jihyo) */
+  .char.bangs .haircap { height: 42%; border-radius: 999px 999px 9px 9px; }
+  /* centre parting: a skin-toned dome carves the forehead out of the cap */
+  .char.parted .haircap { height: 40%; }
+  .char.parted .haircap::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    width: 30px; height: 14px; border-radius: 50%; background: var(--skin, #ffe9d6);
+  }
+  /* oval hair clip, as on the SIGNAL cards */
+  .char .hairclip {
+    display: none; position: absolute; top: 14px; width: 10px; height: 17px; z-index: 5;
+    border: 3.5px solid var(--clip, #e63946); border-radius: 50%;
+  }
+  .char.has-clip .hairclip { display: block; }
+  .char.clip-r .hairclip { right: 1px; transform: rotate(24deg); }
+  .char.clip-l .hairclip { left: 1px; transform: rotate(-24deg); }
+  .char.clip-fill .hairclip {
+    background: var(--clip); border-width: 0; width: 9px; height: 14px; top: 11px;
+  }
+  .char .cap {
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%); width: 58px; height: 22px;
+    background: #ffb37e; border-radius: 999px 999px 8px 8px; z-index: 4; display: none;
+    box-shadow: 0 3px 0 #f59e6c;
+  }
+  .char.you.male .cap { display: block; }
+  .char.you.male .haircap { display: none; }
+  .char .eye {
+    position: absolute; top: 54%; width: 7px; height: 10px; border-radius: 50%; background: #3a2430;
+  }
+  .char .eye::after {
+    content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 2.6px; height: 2.6px;
+    border-radius: 50%; background: #fff;
+  }
+  .char .eye.l { left: 15px; } .char .eye.r { right: 15px; }
+  .char .mouth {
+    position: absolute; left: 50%; top: 66%; width: 15px; height: 9px; transform: translateX(-50%);
+    border-bottom: 3px solid #c05a6e; border-radius: 50%;
+  }
+  .char .blush {
+    position: absolute; top: 66%; width: 12px; height: 7px; border-radius: 50%;
+    background: rgba(255,120,150,.55);
+  }
+  .char .blush.l { left: 3px; } .char .blush.r { right: 3px; }
+  .char .dress {
+    position: relative; z-index: 2; flex: 1; width: 78px;
+    background: var(--c);
+    border-radius: 40px 40px 26px 26px / 34px 34px 20px 20px;
+    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+    box-shadow: inset -8px 0 0 rgba(0,0,0,.06);
+  }
+  .char .dress::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 13px; background: rgba(255,255,255,.92);
+    border-radius: 0 0 999px 999px;
+  }
+  .char .dress-heart {
+    position: absolute; top: 30%; left: 50%; transform: translateX(-50%);
+    width: 30px; height: auto; display: none; direction: ltr;
+    filter: drop-shadow(0 1.5px 1px rgba(194,24,91,.3));
+  }
+  .char.you .dress-heart { display: block; }
+  .char .arm {
+    position: absolute; bottom: 16%; z-index: 3; width: 15px; height: 34px;
+    background: var(--c); border-radius: 999px;
+  }
+  .char .arm.l { left: 0; transform: rotate(14deg); }
+  .char .arm.r { right: 0; transform: rotate(-14deg); }
+  .char .shoes { position: relative; z-index: 2; display: flex; gap: 16px; margin-top: -3px; }
+  .char .shoes i {
+    width: 20px; height: 10px; background: #fff; border-radius: 999px 999px 6px 6px;
+    box-shadow: 0 2px 0 rgba(194,24,91,.25);
+  }
+  /* the user: TWICE gradient silhouette, no skin tone */
+  .char.you .headc { background: linear-gradient(160deg, #ffc79b, #ff7eb0 70%, #ff5fa2); }
+  .char.you .hairback { background: linear-gradient(180deg, #ff9ec4, #e91e7f); }
+  .char.you .haircap { background: linear-gradient(180deg, #ff9ec4, #f06292); }
+  .char.you .eye { background: #fff; }
+  .char.you .eye::after { background: #c2185b; }
+  .char.you .mouth { border-bottom-color: #fff; }
+  .char.you .blush { background: rgba(255,255,255,.5); }
+  .char.you .dress { background: linear-gradient(165deg, #ffb37e, #ff5fa2 75%); }
+  .char.you .arm { background: #ff7eb0; }
+  .col.closest .char, .col.you .char { filter: drop-shadow(0 6px 10px rgba(84,48,63,.16)); }
+
+  .label { margin-top: 10px; text-align: center; height: 54px; }
+  .label .nm {
+    display: inline-block; font-size: 14px; font-weight: 800; color: #7a3049; line-height: 1.3;
+    background: rgba(255,255,255,.85); padding: 2px 12px; border-radius: 999px;
+    border: 2px solid var(--c, #ffd3e0); white-space: nowrap;
+  }
+  .label .cm { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 900; color: #c2185b; direction: ltr; }
+  .col.you .label .nm { background: linear-gradient(92deg, #ffb37e, #ff5fa2); color: #fff; border-color: transparent; }
+  .col.closest .label .nm { border-color: #e91e7f; color: #c2185b; }
+
+  /* ---------- mode toggle + member picker ---------- */
+  .mode-toggle {
+    display: flex; gap: 6px; margin-top: 16px; padding: 6px;
+    background: rgba(255,255,255,.72); border: 3px solid #fff; border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(20,120,110,.14);
+  }
+  .mode-toggle button {
+    flex: 1; min-height: 50px; border: none; border-radius: 999px;
+    background: transparent; color: #2f6f63; font-size: 16.5px; font-weight: 900;
+    transition: background .2s, color .2s;
+  }
+  .mode-toggle button.on {
+    background: linear-gradient(92deg, #ffb37e, #ff5fa2); color: #fff;
+    box-shadow: 0 6px 16px rgba(255,95,162,.4);
+  }
+  .picker { display: none; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 4px 14px 6px; }
+  .stage-card.one .picker { display: flex; }
+  .stage-card.one .scroller { display: none; }
+  .pick-chip {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    background: #fff; border: 2.5px solid #e7d8ce; color: #7a3049;
+    font-size: 14.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+  }
+  .pick-chip .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c);
+    border: 2px solid rgba(0,0,0,.14); flex: none; }
+  .pick-chip small { font-size: 12px; font-weight: 800; opacity: .75; direction: ltr; }
+  .pick-chip.on { background: var(--c); border-color: rgba(0,0,0,.18); color: #fff;
+    box-shadow: 0 5px 14px rgba(20,120,110,.25); }
+  .pick-chip.on.dark-text { color: #54303f; }
+  .pick-chip.on .dot { border-color: rgba(255,255,255,.85); }
+
+  /* ---------- one-member duo stage: true proportional scale ---------- */
+  .duo { display: none; direction: ltr; padding: 6px 10px 4px; }
+  .stage-card.one .duo { display: block; }
+  .duo-stage {
+    position: relative; height: 402px; max-width: 520px; margin: 0 auto;
+  }
+  .duo-ground {
+    position: absolute; left: 4%; right: 4%; bottom: 62px; height: 14px; border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255,179,126,0), rgba(255,183,126,.55) 10%, rgba(255,183,126,.55) 90%, rgba(255,183,126,0));
+  }
+  .duo-ruler { position: absolute; left: 6px; bottom: 62px; width: 44px; }
+  .duo-ruler .tick { position: absolute; left: 30px; width: 12px; height: 0;
+    border-top: 2px solid rgba(47,127,115,.45); }
+  .duo-ruler .tick span { position: absolute; right: 16px; top: -9px; font-size: 11px;
+    font-weight: 800; color: #2f7f73; white-space: nowrap; }
+  .duo-line {
+    position: absolute; left: 8%; right: 8%; height: 0; z-index: 5; pointer-events: none;
+    border-top: 3px dashed rgba(233,30,127,.65);
+    transition: bottom .35s cubic-bezier(.34,1.3,.5,1);
+  }
+  .duo-line .tag {
+    position: absolute; right: 0; top: -15px; background: #e91e7f; color: #fff;
+    font-size: 12.5px; font-weight: 800; padding: 2px 11px; border-radius: 999px; direction: ltr;
+    box-shadow: 0 3px 8px rgba(233,30,127,.35); white-space: nowrap;
+  }
+  .duo-line .dotmark {
+    position: absolute; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+    background: #e91e7f; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(233,30,127,.5);
+    transform: translateX(-50%);
+  }
+  .duo-cols {
+    position: absolute; inset: 0 0 0 44px; display: flex; align-items: flex-end;
+    justify-content: center; gap: clamp(6px, 4vw, 34px);
+  }
+  .duo-col { display: flex; flex-direction: column; align-items: center; }
+  .duo-wrap { position: relative; transition: width .35s cubic-bezier(.34,1.3,.5,1), height .35s cubic-bezier(.34,1.3,.5,1); }
+  .duo-col .label { height: 54px; }
+  .duo-info { text-align: center; padding: 2px 16px 12px; }
+  .duo-diff { margin: 0; font-size: clamp(16px, 4.6vw, 20px); font-weight: 900; color: #c2185b; line-height: 1.45; }
+  .duo-reach { margin: 3px 0 0; font-size: clamp(14.5px, 4.2vw, 17.5px); font-weight: 800; color: #7a5a4a; line-height: 1.5; }
+
+  /* proportional person for the duo: base design 360px tall, scaled
+     uniformly so head, shoulders and legs keep real body proportions
+     (chin ~86% of height, shoulders ~83%, waist ~64%, hem ~47%) */
+  .person {
+    position: absolute; bottom: 0; left: 50%; width: 124px; height: 360px;
+    transform-origin: bottom center;
+    transition: transform .35s cubic-bezier(.34,1.3,.5,1);
+  }
+  .person .p-hairback {
+    position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    width: 66px; height: 168px; background: var(--hair); z-index: 1;
+    border-radius: 999px 999px 26px 26px;
+  }
+  .person.hair-medium .p-hairback { width: 67px; height: 118px; }
+  .person.hair-bob .p-hairback { width: 70px; height: 92px; border-radius: 999px 999px 30px 30px; }
+  .person.hair-short .p-hairback { width: 64px; height: 78px; border-radius: 999px 999px 28px 28px; }
+  .person.male .p-hairback { display: none; }
+  .person .p-head {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 54px; height: 54px; border-radius: 50%; z-index: 3;
+    background: var(--skin, #ffe9d6); box-shadow: inset 0 -3px 0 rgba(0,0,0,.05);
+  }
+  .person .p-haircap {
+    position: absolute; inset: -2px -2px auto -2px; height: 44%;
+    background: var(--hair); border-radius: 999px 999px 48% 48%;
+  }
+  .person.male .p-haircap { display: none; }
+  .person.bangs .p-haircap { height: 42%; border-radius: 999px 999px 9px 9px; }
+  .person.parted .p-haircap { height: 40%; }
+  .person.parted .p-haircap::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    width: 29px; height: 13px; border-radius: 50%; background: var(--skin, #ffe9d6);
+  }
+  .person .p-clip {
+    display: none; position: absolute; top: 13px; width: 10px; height: 17px; z-index: 5;
+    border: 3.5px solid var(--clip, #e63946); border-radius: 50%;
+  }
+  .person.has-clip .p-clip { display: block; }
+  .person.clip-r .p-clip { right: 0; transform: rotate(24deg); }
+  .person.clip-l .p-clip { left: 0; transform: rotate(-24deg); }
+  .person.clip-fill .p-clip { background: var(--clip); border-width: 0; width: 9px; height: 14px; top: 10px; }
+  .person .p-cap {
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%); width: 56px; height: 22px;
+    background: #ffb37e; border-radius: 999px 999px 8px 8px; z-index: 4; display: none;
+    box-shadow: 0 3px 0 #f59e6c;
+  }
+  .person.you.male .p-cap { display: block; }
+  .person .p-eye { position: absolute; top: 52%; width: 6.5px; height: 9.5px; border-radius: 50%; background: #3a2430; }
+  .person .p-eye::after { content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #fff; }
+  .person .p-eye.l { left: 14px; } .person .p-eye.r { right: 14px; }
+  .person .p-mouth {
+    position: absolute; left: 50%; top: 68%; width: 14px; height: 8px; transform: translateX(-50%);
+    border-bottom: 3px solid #c05a6e; border-radius: 50%;
+  }
+  .person .p-blush { position: absolute; top: 68%; width: 11px; height: 7px; border-radius: 50%; background: rgba(255,120,150,.55); }
+  .person .p-blush.l { left: 3px; } .person .p-blush.r { right: 3px; }
+  .person .p-neck {
+    position: absolute; top: 48px; left: 50%; transform: translateX(-50%);
+    width: 17px; height: 18px; background: var(--skin, #ffe9d6); z-index: 2;
+    border-radius: 0 0 8px 8px;
+  }
+  .person .p-torso {
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+    width: 78px; height: 132px; z-index: 2; background: var(--c);
+    border-radius: 34px 34px 22px 22px / 26px 26px 16px 16px;
+    clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+    box-shadow: inset -8px 0 0 rgba(0,0,0,.06);
+  }
+  .person.male .p-torso { clip-path: polygon(10% 0, 90% 0, 94% 100%, 6% 100%); }
+  .person .p-torso::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 13px; background: rgba(255,255,255,.92); border-radius: 0 0 999px 999px;
+  }
+  .person .p-dress-heart {
+    position: absolute; top: 29%; left: 50%; transform: translateX(-50%);
+    width: 34px; height: auto; display: none; direction: ltr;
+    filter: drop-shadow(0 1.5px 1px rgba(194,24,91,.3));
+  }
+  .person.you .p-dress-heart { display: block; }
+  .person .p-arm {
+    position: absolute; top: 66px; z-index: 3; width: 15px; height: 96px;
+    background: var(--c); border-radius: 999px;
+  }
+  .person .p-arm::after {
+    content: ""; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+    width: 13px; height: 15px; border-radius: 50%; background: var(--skin, #ffe9d6);
+  }
+  .person .p-arm.l { left: 13px; transform: rotate(9deg); transform-origin: top center; }
+  .person .p-arm.r { right: 13px; transform: rotate(-9deg); transform-origin: top center; }
+  .person .p-legs {
+    position: absolute; top: 186px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 13px; z-index: 1;
+  }
+  .person .p-legs i {
+    width: 19px; height: 158px; background: var(--skin, #ffe9d6);
+    border-radius: 8px 8px 10px 10px; box-shadow: inset -3px 0 0 rgba(0,0,0,.05);
+  }
+  .person.male .p-legs i { background: linear-gradient(180deg, #ff8fab, #e91e7f); }
+  .person .p-shoes {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 17px; z-index: 2;
+  }
+  .person .p-shoes i {
+    width: 23px; height: 12px; background: #fff; border-radius: 999px 999px 6px 6px;
+    box-shadow: 0 2px 0 rgba(194,24,91,.25);
+  }
+  /* the user: TWICE gradient silhouette, no skin tone */
+  .person.you .p-head { background: linear-gradient(160deg, #ffc79b, #ff7eb0 70%, #ff5fa2); }
+  .person.you .p-neck, .person.you .p-legs i { background: linear-gradient(180deg, #ffb37e, #ff7eb0); }
+  .person.you .p-arm::after { background: #ff7eb0; }
+  .person.you .p-hairback { background: linear-gradient(180deg, #ff9ec4, #e91e7f); }
+  .person.you .p-haircap { background: linear-gradient(180deg, #ff9ec4, #f06292); }
+  .person.you .p-eye { background: #fff; }
+  .person.you .p-eye::after { background: #c2185b; }
+  .person.you .p-mouth { border-bottom-color: #fff; }
+  .person.you .p-blush { background: rgba(255,255,255,.5); }
+  .person.you .p-torso { background: linear-gradient(165deg, #ffb37e, #ff5fa2 75%); }
+  .person.you .p-arm { background: #ff7eb0; }
+  .duo-col.member .person, .duo-col.you .person { filter: drop-shadow(0 6px 10px rgba(84,48,63,.16)); }
+  .col { cursor: pointer; }
+  .col.you { cursor: default; }
+
+  /* ---------- controls ---------- */
+  .controls {
+    margin-top: 16px; background: rgba(255,255,255,.78); border: 3px solid #fff;
+    border-radius: 34px; padding: 16px 16px 16px; box-shadow: 0 14px 34px rgba(20,120,110,.14);
+  }
+  .gender { display: flex; gap: 10px; }
+  .gender button {
+    flex: 1; min-height: 48px; border-radius: 999px; font-size: 16px; font-weight: 800;
+    background: #fff; color: #2f6f63; border: 2.5px solid #bfe3d8;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .gender button.on {
+    background: linear-gradient(92deg, #ffb37e, #ff5fa2); color: #fff; border-color: transparent;
+    box-shadow: 0 6px 16px rgba(255,95,162,.4);
+  }
+  .height-label { text-align: center; margin: 12px 0 0; font-size: 13.5px; font-weight: 800; color: #2f7f73; }
+  .height-now {
+    text-align: center; direction: ltr; margin-top: 2px;
+    font-size: clamp(31px, 8.5vw, 42px); font-weight: 900; line-height: 1.15; color: #8a2b4d;
+  }
+  .height-now small { font-size: .52em; font-weight: 700; color: #c97b96; }
+  .slider-row { display: flex; align-items: center; gap: 12px; direction: ltr; margin-top: 6px; }
+  .step {
+    flex: none; width: 52px; height: 52px; border-radius: 50%; font-size: 26px; font-weight: 800;
+    background: #fff; color: #c2185b; border: 2.5px solid #bfe3d8;
+    display: grid; place-items: center; line-height: 1;
+  }
+  .step:active { background: #e4f7ea; }
+  input[type=range] {
+    flex: 1; appearance: none; -webkit-appearance: none; height: 10px; border-radius: 99px;
+    background: linear-gradient(to right, #ff5fa2 var(--fill, 40%), #d7ece4 var(--fill, 40%));
+    outline: none; min-height: 38px; background-clip: content-box; padding: 14px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 36px; height: 36px; border-radius: 50%;
+    background: #fff; border: 4px solid #ff5fa2; box-shadow: 0 3px 10px rgba(233,30,127,.4); cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; border: 4px solid #ff5fa2; box-shadow: 0 3px 10px rgba(233,30,127,.4); cursor: pointer;
+  }
+  .username-row { margin-top: 14px; }
+  .username-label { display: block; text-align: center; font-size: 13.5px; font-weight: 800; color: #2f7f73; }
+  #usernameInput {
+    width: 100%; min-height: 52px; margin-top: 7px; padding: 10px 18px;
+    border: 2.5px solid #bfe3d8; border-radius: 999px; background: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 700; color: #54303f;
+    text-align: center; outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  #usernameInput::placeholder { color: #b08a99; font-weight: 600; }
+  #usernameInput:focus { border-color: #ff5fa2; box-shadow: 0 0 0 4px rgba(255,95,162,.18); }
+  .card-btn {
+    width: 100%; min-height: 56px; margin-top: 14px; border: none; border-radius: 999px;
+    background: linear-gradient(92deg, #f59e6c, #ff5fa2 60%, #e91e7f); color: #fff;
+    font-size: 18.5px; font-weight: 900; box-shadow: 0 8px 22px rgba(233,30,127,.38);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .card-btn:active { transform: translateY(3px); box-shadow: 0 4px 14px rgba(233,30,127,.38); }
+  .card-btn:disabled { opacity: .75; }
+  /* Card view: the image itself (a real <img>, nothing over it, so
+     press-and-hold saving works), the hold-to-save hint above it,
+     and a single Share button below. */
+  .full-view { position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column;
+    background: rgba(43,18,28,.97); padding: 14px 14px 12px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 12px); }
+  .full-view.open { display: flex; }
+  .full-hint { margin: 2px 6px 12px; text-align: center; color: #fff;
+    font-size: 16.5px; font-weight: 900; line-height: 1.55; }
+  .full-img-wrap { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .full-img-wrap img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px;
+    -webkit-touch-callout: default; pointer-events: auto; touch-action: auto;
+    -webkit-user-select: auto; user-select: auto; }
+  .full-row { display: flex; gap: 9px; margin-top: 14px; }
+  .full-row button, .full-row a { flex: 1; min-height: 52px; border-radius: 999px; font-size: 15.5px;
+    font-weight: 900; border: none; display: grid; place-items: center;
+    text-decoration: none; text-align: center; padding: 6px 8px; }
+  .full-row .share-btn2 { background: linear-gradient(92deg, #f59e6c, #ff5fa2 60%, #e91e7f); color: #fff;
+    box-shadow: 0 6px 18px rgba(233,30,127,.35); font-size: 17px; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(-50%) translateY(16px); z-index: 80; background: #5b2a3a; color: #fff;
+    font-size: 14px; font-weight: 800; padding: 11px 20px; border-radius: 999px; opacity: 0;
+    pointer-events: none; transition: opacity .25s, transform .25s; max-width: 92vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .char, .char-wrap, .dashline, .person, .duo-wrap, .duo-line { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <span class="brand">TWICE <span class="heart">♥</span> ONCE</span>
+    <div class="lang-wrap">
+      <select id="langSel" aria-label="Language">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="pt">Português (BR)</option>
+        <option value="es">Español</option>
+        <option value="fil">Filipino</option>
+        <option value="ms">Bahasa Melayu</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="hero">
+    <p class="kicker" id="kicker"></p>
+    <p class="lead" id="lead"></p>
+    <h1 id="closestName"></h1>
+    <p class="match-meta" id="matchMeta"></p>
+    <p class="also" id="also"></p>
+    <div class="chips">
+      <span class="chip main" id="chipTaller"></span>
+      <span class="chip" id="chipTallest"></span>
+      <span class="chip" id="chipShortest"></span>
+    </div>
+  </section>
+
+  <div class="mode-toggle" role="group" id="modeToggle">
+    <button id="btnAll" type="button"></button>
+    <button id="btnOne" class="on" type="button"></button>
+  </div>
+
+  <section class="stage-card one" id="stageCard">
+    <p class="swipe-hint" id="swipeHint"></p>
+    <div class="picker" id="picker" role="group"></div>
+    <div class="scroller" id="scroller">
+      <div class="track" id="track">
+        <div class="ground"></div>
+        <div class="dashline" id="dashline"><span class="tag" id="dashTag"></span></div>
+      </div>
+    </div>
+    <div class="duo" id="duo">
+      <div class="duo-stage" id="duoStage">
+        <div class="duo-ground"></div>
+        <div class="duo-ruler" id="duoRuler"></div>
+        <div class="duo-cols">
+          <div class="duo-col member" id="duoMemberCol">
+            <div class="duo-wrap" id="duoMemberWrap"></div>
+            <div class="label"><span class="nm" id="duoMemberName"></span><span class="cm" id="duoMemberCm"></span></div>
+          </div>
+          <div class="duo-col you" id="duoYouCol">
+            <div class="duo-wrap" id="duoYouWrap"></div>
+            <div class="label"><span class="nm" id="duoYouName"></span><span class="cm" id="duoYouCm"></span></div>
+          </div>
+        </div>
+        <div class="duo-line" id="duoLine"><span class="dotmark" id="duoDot"></span><span class="tag" id="duoTag"></span></div>
+      </div>
+      <div class="duo-info">
+        <p class="duo-diff" id="duoDiff"></p>
+        <p class="duo-reach" id="duoReach"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="gender" role="group" id="genderGroup">
+      <button id="btnFemale" class="on" type="button"></button>
+      <button id="btnMale" type="button"></button>
+    </div>
+    <p class="height-label" id="heightLabel"></p>
+    <div class="height-now" id="heightNow"></div>
+    <div class="slider-row">
+      <button class="step" id="minus" type="button" aria-label="-">−</button>
+      <input type="range" id="slider" min="130" max="210" step="1" value="162">
+      <button class="step" id="plus" type="button" aria-label="+">+</button>
+    </div>
+    <div class="username-row">
+      <label class="username-label" id="usernameLabel" for="usernameInput"></label>
+      <input id="usernameInput" type="text" maxlength="30" autocomplete="off"
+             autocapitalize="none" spellcheck="false" dir="auto">
+    </div>
+    <button class="card-btn" id="cardBtn" type="button"></button>
+  </section>
+</main>
+
+<div class="full-view" id="fullView" role="dialog" aria-modal="true" aria-labelledby="fullHint">
+  <p class="full-hint" id="fullHint"></p>
+  <div class="full-img-wrap"><img id="fullImg" alt=""></div>
+  <div class="full-row">
+    <button class="share-btn2" id="fullShareBtn" type="button"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Member colors are their representative colors; heights are the widely
+   circulated profile figures (JYP publishes no official heights),
+   ordered tallest to shortest: Tzuyu, Jeongyeon, Sana, Mina, Nayeon,
+   Momo, Jihyo, Dahyun, Chaeyoung. */
+var MEMBERS = [
+  { id:'tzuyu',     cm:170, c:'#3a7bd5', hair:'#6b4a2f', skin:'#ffe9d6',
+    style:'long',   fringe:'parted', clip:'#8ecae6', clipSide:'r',
+    names:{ ar:'تزويو', ko:'쯔위', ja:'ツウィ', zh:'子瑜', hi:'त्ज़ुयू', latin:'Tzuyu' } },
+  { id:'jeongyeon', cm:167, c:'#a8c93a', hair:'#d9b878', skin:'#ffe9d6',
+    style:'bob',    fringe:'bangs',  clip:'#2b3a67', clipSide:'l',
+    names:{ ar:'جونغيون', ko:'정연', ja:'ジョンヨン', zh:'定延', hi:'जोंगयोन', latin:'Jeongyeon' } },
+  { id:'sana',      cm:164, c:'#9b7ede', hair:'#a9743f', skin:'#ffe9d6',
+    style:'long',   fringe:'parted', clip:'#8ecae6', clipSide:'r',
+    names:{ ar:'سانا', ko:'사나', ja:'サナ', zh:'纱夏', hi:'साना', latin:'Sana' } },
+  { id:'mina',      cm:163, c:'#3ec6a7', hair:'#211a17', skin:'#ffe9d6',
+    style:'medium', fringe:'parted', clip:null,
+    names:{ ar:'مينا', ko:'미나', ja:'ミナ', zh:'米娜', hi:'मीना', latin:'Mina' } },
+  { id:'nayeon',    cm:163, c:'#4fc3e8', hair:'#b54434', skin:'#ffe9d6',
+    style:'long',   fringe:'parted', clip:'#e63946', clipSide:'r',
+    names:{ ar:'نايون', ko:'나연', ja:'ナヨン', zh:'娜琏', hi:'नायोन', latin:'Nayeon' } },
+  { id:'momo',      cm:162, c:'#ff8fab', hair:'#3d2a20', skin:'#ffe9d6',
+    style:'long',   fringe:'bangs',  clip:'#e63946', clipSide:'r',
+    names:{ ar:'مومو', ko:'모모', ja:'モモ', zh:'Momo', hi:'मोमो', latin:'Momo' } },
+  { id:'jihyo',     cm:161, c:'#f7b267', hair:'#1e1a18', skin:'#ffe3c9',
+    style:'long',   fringe:'bangs',  clip:'#e63946', clipSide:'l',
+    names:{ ar:'جيهيو', ko:'지효', ja:'ジヒョ', zh:'志效', hi:'जीह्यो', latin:'Jihyo' } },
+  { id:'dahyun',    cm:160, c:'#ffffff', hair:'#8a5a33', skin:'#fff1e2',
+    style:'medium', fringe:'parted', clip:'#4caf50', clipSide:'l', clipFill:true,
+    names:{ ar:'داهيون', ko:'다현', ja:'ダヒョン', zh:'多贤', hi:'दाह्यून', latin:'Dahyun' } },
+  { id:'chaeyoung', cm:159, c:'#e63946', hair:'#7a4e2e', skin:'#ffe9d6',
+    style:'short',  fringe:'parted', clip:null,
+    names:{ ar:'تشايونغ', ko:'채영', ja:'チェヨン', zh:'彩瑛', hi:'चेयोंग', latin:'Chaeyoung' } }
+];
+var YOU = { id:'you', cm:162, c:'#ff5fa2', hair:'#f06292' };
+
+var I18N = {
+  ar: { dir:'rtl', kicker:'طولك بين عضوات <b>TWICE</b> ♥',
+    same:'طولك نفس طول:', closest:'العضوة الأقرب لطولك هي', also:'أيضًا قريبة: {a} ({ac})، {b} ({bc})',
+    tallerThanF:'أنتِ أطول من {n} من عضوات TWICE التسع', tallerThanM:'أنتَ أطول من {n} من عضوات TWICE التسع',
+    shorterAllF:'أنتِ أقصر من كل عضوات TWICE', shorterAllM:'أنتَ أقصر من كل عضوات TWICE',
+    tallerAllF:'أنتِ أطول من كل عضوات TWICE التسع', tallerAllM:'أنتَ أطول من كل عضوات TWICE التسع',
+    gapT:'بينك وبين {name} (الأطول): {x} سم', gapTsame:'أنت بنفس طول {name}، الأطول في الفرقة',
+    gapTabove:'أنت أطول من {name}، الأطول في الفرقة، بـ{x} سم',
+    gapS:'بينك وبين {name} (الأقصر): {x} سم', gapSsame:'أنت بنفس طول {name}، الأقصر في الفرقة',
+    gapSbelow:'أنت أقصر من {name}، الأقصر في الفرقة، بـ{x} سم',
+    female:'أنثى', male:'ذكر', youF:'أنتِ', youM:'أنتَ',
+    makeCardF:'اصنعي بطاقة طولي ♥', makeCardM:'اصنع بطاقة طولي ♥',
+    swipe:'حرّكي يمينًا ويسارًا لتشوفي كل العضوات', yourHeight:'طولك',
+    note:'أطوال العضوات تقريبية من البروفايلات المتداولة بين المعجبين، JYP لا تنشر أطوالًا رسمية.',
+    diffTaller:'{name} أطول منك بـ{x} سم', diffShorter:'{name} أقصر منك بـ{x} سم', diffSame:'نفس طولك تمامًا',
+    badgeClosest:'الأقرب لك ♥', badgeYou:'هذا أنت ★' },
+  en: { dir:'ltr', kicker:'Your height among <b>TWICE</b> ♥',
+    same:"You're the same height as:", closest:'The member closest to your height is',
+    also:'Also close: {a} ({ac}), {b} ({bc})',
+    tallerThan:"You're taller than {n} of the 9 TWICE members",
+    shorterAll:"You're shorter than every TWICE member",
+    tallerAll:"You're taller than every TWICE member",
+    gapT:'Between you and {name} (the tallest): {x} cm',
+    gapTsame:"You're exactly as tall as {name}, the tallest",
+    gapTabove:"You're {x} cm taller than {name}, the tallest",
+    gapS:'Between you and {name} (the shortest): {x} cm',
+    gapSsame:"You're exactly as tall as {name}, the shortest",
+    gapSbelow:"You're {x} cm shorter than {name}, the shortest",
+    female:'Female', male:'Male', you:'You', makeCard:'Make my height card ♥',
+    swipe:'Swipe sideways to meet everyone', yourHeight:'Your height',
+    note:"Member heights are approximate profile figures — JYP doesn't publish official heights.",
+    diffTaller:'{name} is {x} cm taller than you', diffShorter:'{name} is {x} cm shorter than you',
+    diffSame:'Exactly your height', badgeClosest:'Closest to you ♥', badgeYou:"That's you ★" },
+  ko: { dir:'ltr', kicker:'<b>TWICE</b> 멤버들 사이의 내 키 ♥',
+    same:'당신과 키가 같은 멤버는:', closest:'당신과 키가 가장 비슷한 멤버는',
+    also:'가까운 멤버: {a} ({ac}), {b} ({bc})',
+    tallerThan:'당신은 TWICE 멤버 9명 중 {n}명보다 큽니다',
+    shorterAll:'당신은 TWICE 멤버 모두보다 작습니다',
+    tallerAll:'당신은 TWICE 멤버 모두보다 큽니다',
+    gapT:'가장 큰 {name}와의 차이: {x}cm', gapTsame:'가장 큰 {name}와 키가 똑같아요',
+    gapTabove:'가장 큰 {name}보다 {x}cm 더 커요',
+    gapS:'가장 작은 {name}와의 차이: {x}cm', gapSsame:'가장 작은 {name}와 키가 똑같아요',
+    gapSbelow:'가장 작은 {name}보다 {x}cm 더 작아요',
+    female:'여성', male:'남성', you:'나', makeCard:'내 키 카드 만들기 ♥',
+    swipe:'옆으로 밀어서 모두 만나보세요', yourHeight:'내 키',
+    note:'멤버 키는 프로필에 알려진 대략적인 수치예요. JYP는 공식 키를 공개하지 않습니다.',
+    diffTaller:'{name}은(는) 당신보다 {x}cm 커요', diffShorter:'{name}은(는) 당신보다 {x}cm 작아요',
+    diffSame:'키가 똑같아요', badgeClosest:'가장 가까움 ♥', badgeYou:'바로 당신 ★' },
+  ja: { dir:'ltr', kicker:'<b>TWICE</b>の中でのあなたの身長 ♥',
+    same:'あなたと同じ身長なのは：', closest:'あなたに一番近い身長なのは',
+    also:'近いのも：{a}（{ac}）、{b}（{bc}）',
+    tallerThan:'あなたはTWICEの9人中{n}人より背が高いです',
+    shorterAll:'あなたはTWICE全員より背が低いです',
+    tallerAll:'あなたはTWICE全員より背が高いです',
+    gapT:'一番背が高い{name}との差：{x}cm', gapTsame:'一番背が高い{name}と同じ身長です',
+    gapTabove:'一番背が高い{name}より{x}cm高いです',
+    gapS:'一番背が低い{name}との差：{x}cm', gapSsame:'一番背が低い{name}と同じ身長です',
+    gapSbelow:'一番背が低い{name}より{x}cm低いです',
+    female:'女性', male:'男性', you:'あなた', makeCard:'身長カードを作る ♥',
+    swipe:'横にスワイプして全員に会おう', yourHeight:'あなたの身長',
+    note:'メンバーの身長はプロフィールの目安です。JYPは公式身長を公開していません。',
+    diffTaller:'{name}はあなたより{x}cm高いです', diffShorter:'{name}はあなたより{x}cm低いです',
+    diffSame:'まったく同じ身長', badgeClosest:'一番近い ♥', badgeYou:'あなたです ★' },
+  zh: { dir:'ltr', kicker:'你在 <b>TWICE</b> 中的身高 ♥',
+    same:'和你一样高的是：', closest:'和你身高最接近的是',
+    also:'也很接近：{a}（{ac}）、{b}（{bc}）',
+    tallerThan:'你比TWICE九位成员中的{n}位更高',
+    shorterAll:'你比TWICE所有成员都矮', tallerAll:'你比TWICE所有成员都高',
+    gapT:'你和最高的{name}相差{x}厘米', gapTsame:'你和最高的{name}一样高',
+    gapTabove:'你比最高的{name}还高{x}厘米',
+    gapS:'你和最矮的{name}相差{x}厘米', gapSsame:'你和最矮的{name}一样高',
+    gapSbelow:'你比最矮的{name}还矮{x}厘米',
+    female:'女性', male:'男性', you:'你', makeCard:'制作我的身高卡 ♥',
+    swipe:'左右滑动，见见所有人', yourHeight:'你的身高',
+    note:'成员身高为资料中的近似数值，JYP并未公布官方身高。',
+    diffTaller:'{name}比你高{x}厘米', diffShorter:'{name}比你矮{x}厘米',
+    diffSame:'身高完全相同', badgeClosest:'最接近 ♥', badgeYou:'就是你 ★' },
+  fr: { dir:'ltr', kicker:'Ta taille parmi <b>TWICE</b> ♥',
+    same:'Tu as la même taille que :', closest:'La membre la plus proche de ta taille est',
+    also:'Aussi proches : {a} ({ac}), {b} ({bc})',
+    tallerThan:'Tu dépasses {n} des 9 membres de TWICE',
+    shorterAll:'Tu es en dessous de toutes les membres de TWICE',
+    tallerAll:'Tu dépasses toutes les membres de TWICE',
+    gapT:'Entre toi et {name} (la plus grande) : {x} cm',
+    gapTsame:'Tu as exactement la taille de {name}, la plus grande',
+    gapTabove:'Tu dépasses {name}, la plus grande, de {x} cm',
+    gapS:'Entre toi et {name} (la plus petite) : {x} cm',
+    gapSsame:'Tu as exactement la taille de {name}, la plus petite',
+    gapSbelow:'Tu es {x} cm en dessous de {name}, la plus petite',
+    female:'Femme', male:'Homme', you:'Toi', makeCard:'Créer ma carte de taille ♥',
+    swipe:'Fais glisser sur le côté pour voir tout le monde', yourHeight:'Ta taille',
+    note:'Les tailles des membres sont approximatives : JYP ne publie pas de tailles officielles.',
+    diffTaller:'{name} te dépasse de {x} cm', diffShorter:'{name} est {x} cm en dessous de toi',
+    diffSame:'Exactement ta taille', badgeClosest:'La plus proche ♥', badgeYou:"C'est toi ★" },
+  pt: { dir:'ltr', kicker:'Sua altura entre as <b>TWICE</b> ♥',
+    same:'Você tem a mesma altura que:', closest:'A integrante mais perto da sua altura é',
+    also:'Também perto: {a} ({ac}), {b} ({bc})',
+    tallerThan:'Você passa de {n} das 9 integrantes do TWICE',
+    shorterAll:'Você fica abaixo de todas as integrantes do TWICE',
+    tallerAll:'Você passa de todas as integrantes do TWICE',
+    gapT:'Entre você e {name} (a mais alta): {x} cm',
+    gapTsame:'Você tem exatamente a altura de {name}, a mais alta',
+    gapTabove:'Você passa de {name}, a mais alta, por {x} cm',
+    gapS:'Entre você e {name} (a mais baixa): {x} cm',
+    gapSsame:'Você tem exatamente a altura de {name}, a mais baixa',
+    gapSbelow:'Você fica {x} cm abaixo de {name}, a mais baixa',
+    female:'Feminino', male:'Masculino', you:'Você', makeCard:'Criar meu cartão de altura ♥',
+    swipe:'Arraste para o lado para ver todas', yourHeight:'Sua altura',
+    note:'As alturas são valores aproximados de perfis — a JYP não divulga alturas oficiais.',
+    diffTaller:'{name} é {x} cm mais alta que você', diffShorter:'{name} é {x} cm mais baixa que você',
+    diffSame:'Exatamente sua altura', badgeClosest:'Mais perto ♥', badgeYou:'É você ★' },
+  es: { dir:'ltr', kicker:'Tu altura entre <b>TWICE</b> ♥',
+    same:'Mides lo mismo que:', closest:'La integrante más cercana a tu altura es',
+    also:'También cerca: {a} ({ac}), {b} ({bc})',
+    tallerThan:'Superas a {n} de las 9 integrantes de TWICE',
+    shorterAll:'Estás por debajo de todas las integrantes de TWICE',
+    tallerAll:'Superas a todas las integrantes de TWICE',
+    gapT:'Entre tú y {name} (la más alta): {x} cm',
+    gapTsame:'Mides exactamente lo mismo que {name}, la más alta',
+    gapTabove:'Superas a {name}, la más alta, por {x} cm',
+    gapS:'Entre tú y {name} (la más baja): {x} cm',
+    gapSsame:'Mides exactamente lo mismo que {name}, la más baja',
+    gapSbelow:'Estás {x} cm por debajo de {name}, la más baja',
+    female:'Mujer', male:'Hombre', you:'Tú', makeCard:'Crear mi tarjeta de altura ♥',
+    swipe:'Desliza hacia los lados para verlas a todas', yourHeight:'Tu altura',
+    note:'Las alturas son valores aproximados de perfiles: JYP no publica alturas oficiales.',
+    diffTaller:'{name} te supera por {x} cm', diffShorter:'{name} está {x} cm por debajo de ti',
+    diffSame:'Exactamente tu altura', badgeClosest:'La más cercana ♥', badgeYou:'Eres tú ★' },
+  fil: { dir:'ltr', kicker:'Ang height mo sa <b>TWICE</b> ♥',
+    same:'Kasing-height mo si:', closest:'Ang pinakamalapit sa height mo ay si',
+    also:'Malapit din: {a} ({ac}), {b} ({bc})',
+    tallerThan:'Mas matangkad ka sa {n} sa 9 na miyembro ng TWICE',
+    shorterAll:'Mas mababa ka sa lahat ng miyembro ng TWICE',
+    tallerAll:'Mas matangkad ka sa lahat ng miyembro ng TWICE',
+    gapT:'Pagitan mo at ni {name} (pinakamatangkad): {x} cm',
+    gapTsame:'Kasing-height mo si {name}, ang pinakamatangkad',
+    gapTabove:'Mas matangkad ka kay {name}, ang pinakamatangkad, ng {x} cm',
+    gapS:'Pagitan mo at ni {name} (pinakamababa): {x} cm',
+    gapSsame:'Kasing-height mo si {name}, ang pinakamababa',
+    gapSbelow:'Mas mababa ka kay {name}, ang pinakamababa, ng {x} cm',
+    female:'Babae', male:'Lalaki', you:'Ikaw', makeCard:'Gawin ang height card ko ♥',
+    swipe:'I-swipe patagilid para makita silang lahat', yourHeight:'Height mo',
+    note:'Tantiya lang ang height ng mga miyembro mula sa profiles — hindi naglalabas ang JYP ng opisyal na height.',
+    diffTaller:'Mas matangkad sa iyo si {name} ng {x} cm',
+    diffShorter:'Mas mababa sa iyo si {name} ng {x} cm',
+    diffSame:'Eksaktong kasing-height mo', badgeClosest:'Pinakamalapit ♥', badgeYou:'Ikaw iyan ★' },
+  ms: { dir:'ltr', kicker:'Ketinggian anda dalam <b>TWICE</b> ♥',
+    same:'Anda sama tinggi dengan:', closest:'Ahli yang paling hampir dengan ketinggian anda ialah',
+    also:'Juga hampir: {a} ({ac}), {b} ({bc})',
+    tallerThan:'Anda lebih tinggi daripada {n} daripada 9 ahli TWICE',
+    shorterAll:'Anda lebih rendah daripada semua ahli TWICE',
+    tallerAll:'Anda lebih tinggi daripada semua ahli TWICE',
+    gapT:'Antara anda dan {name} (paling tinggi): {x} cm',
+    gapTsame:'Anda sama tinggi dengan {name}, yang paling tinggi',
+    gapTabove:'Anda {x} cm lebih tinggi daripada {name}, yang paling tinggi',
+    gapS:'Antara anda dan {name} (paling rendah): {x} cm',
+    gapSsame:'Anda sama tinggi dengan {name}, yang paling rendah',
+    gapSbelow:'Anda {x} cm lebih rendah daripada {name}, yang paling rendah',
+    female:'Perempuan', male:'Lelaki', you:'Anda', makeCard:'Buat kad ketinggian saya ♥',
+    swipe:'Leret ke sisi untuk lihat semua', yourHeight:'Ketinggian anda',
+    note:'Ketinggian ahli ialah anggaran daripada profil — JYP tidak menerbitkan ketinggian rasmi.',
+    diffTaller:'{name} {x} cm lebih tinggi daripada anda',
+    diffShorter:'{name} {x} cm lebih rendah daripada anda',
+    diffSame:'Sama tinggi dengan anda', badgeClosest:'Paling hampir ♥', badgeYou:'Itu anda ★' },
+  hi: { dir:'ltr', kicker:'<b>TWICE</b> में आपकी लंबाई ♥',
+    same:'आपकी लंबाई के बराबर हैं:', closest:'आपकी लंबाई के सबसे करीब हैं',
+    also:'ये भी करीब हैं: {a} ({ac}), {b} ({bc})',
+    tallerThan:'TWICE की 9 सदस्यों में से {n} आपसे छोटी हैं',
+    shorterAll:'TWICE की सभी सदस्य आपसे लंबी हैं',
+    tallerAll:'TWICE की सभी सदस्य आपसे छोटी हैं',
+    gapT:'आपके और {name} (सबसे लंबी) के बीच: {x} सेमी',
+    gapTsame:'आप सबसे लंबी {name} के बराबर हैं',
+    gapTabove:'सबसे लंबी {name} आपसे {x} सेमी छोटी हैं',
+    gapS:'आपके और {name} (सबसे छोटी) के बीच: {x} सेमी',
+    gapSsame:'आप सबसे छोटी {name} के बराबर हैं',
+    gapSbelow:'सबसे छोटी {name} आपसे {x} सेमी लंबी हैं',
+    female:'महिला', male:'पुरुष', you:'आप', makeCard:'मेरा हाइट कार्ड बनाएँ ♥',
+    swipe:'सबको देखने के लिए बगल में स्वाइप करें', yourHeight:'आपकी लंबाई',
+    note:'सदस्यों की लंबाई प्रोफ़ाइल के अनुमानित आँकड़े हैं — JYP आधिकारिक लंबाई जारी नहीं करता।',
+    diffTaller:'{name} आपसे {x} सेमी लंबी हैं', diffShorter:'{name} आपसे {x} सेमी छोटी हैं',
+    diffSame:'बिल्कुल आपकी लंबाई', badgeClosest:'सबसे करीब ♥', badgeYou:'ये आप हैं ★' }
+};
+
+/* One-member comparison strings: mode toggle, member picker, and the
+   "where your head reaches on her body" landmark sentence. */
+var MODE_I18N = {
+  ar:{ all:'كل العضوات', one:'عضوة واحدة', pickF:'اختاري عضوة للمقارنة معها', pickM:'اختر عضوة للمقارنة معها',
+    comparing:'مقارنتك مع', reach:'رأسك يصل إلى {part} {name}', reachAbove:'رأسك أعلى من رأس {name}',
+    parts:{ head:'قمة رأس', forehead:'جبهة', eyes:'عيني', nose:'أنف', mouth:'فم', chin:'ذقن', neck:'رقبة', shoulder:'كتف', chest:'صدر' } },
+  en:{ all:'All members', one:'One member', pick:'Pick a member to compare with',
+    comparing:"You're comparing with", reach:"Your head reaches {name}'s {part}", reachAbove:"Your head is above {name}'s head",
+    parts:{ head:'head', forehead:'forehead', eyes:'eyes', nose:'nose', mouth:'mouth', chin:'chin', neck:'neck', shoulder:'shoulder', chest:'chest' } },
+  ko:{ all:'모든 멤버', one:'멤버 한 명', pick:'비교할 멤버를 선택하세요',
+    comparing:'비교 중인 멤버는', reach:'당신의 머리 높이는 {name}의 {part}까지 닿아요', reachAbove:'당신의 머리가 {name}의 머리보다 높아요',
+    parts:{ head:'머리 꼭대기', forehead:'이마', eyes:'눈', nose:'코', mouth:'입', chin:'턱', neck:'목', shoulder:'어깨', chest:'가슴' } },
+  ja:{ all:'全メンバー', one:'メンバー1人', pick:'比べたいメンバーを選んでね',
+    comparing:'比べているのは', reach:'あなたの頭は{name}の{part}に届きます', reachAbove:'あなたの頭は{name}の頭より上です',
+    parts:{ head:'頭のてっぺん', forehead:'おでこ', eyes:'目', nose:'鼻', mouth:'口', chin:'あご', neck:'首', shoulder:'肩', chest:'胸' } },
+  zh:{ all:'全部成员', one:'一位成员', pick:'选择一位成员来比较',
+    comparing:'你选择的是', reach:'你的头顶到了{name}的{part}', reachAbove:'你的头比{name}的头还高',
+    parts:{ head:'头顶', forehead:'额头', eyes:'眼睛', nose:'鼻子', mouth:'嘴巴', chin:'下巴', neck:'脖子', shoulder:'肩膀', chest:'胸口' } },
+  fr:{ all:'Toutes les membres', one:'Une membre', pick:'Choisis une membre à comparer',
+    comparing:'Tu te compares à', reach:'Ta tête arrive {part} de {name}', reachAbove:'Ta tête dépasse celle de {name}',
+    parts:{ head:'au sommet de la tête', forehead:'au front', eyes:'aux yeux', nose:'au nez', mouth:'à la bouche', chin:'au menton', neck:'au cou', shoulder:"à l'épaule", chest:'à la poitrine' } },
+  pt:{ all:'Todas as integrantes', one:'Uma integrante', pick:'Escolha uma integrante para comparar',
+    comparing:'Você está comparando com', reach:'Sua cabeça chega {part} de {name}', reachAbove:'Sua cabeça fica acima da de {name}',
+    parts:{ head:'ao topo da cabeça', forehead:'à testa', eyes:'aos olhos', nose:'ao nariz', mouth:'à boca', chin:'ao queixo', neck:'ao pescoço', shoulder:'ao ombro', chest:'ao peito' } },
+  es:{ all:'Todas las integrantes', one:'Una integrante', pick:'Elige una integrante para comparar',
+    comparing:'Te estás comparando con', reach:'Tu cabeza llega {part} de {name}', reachAbove:'Tu cabeza queda por encima de la de {name}',
+    parts:{ head:'a lo alto de la cabeza', forehead:'a la frente', eyes:'a los ojos', nose:'a la nariz', mouth:'a la boca', chin:'a la barbilla', neck:'al cuello', shoulder:'al hombro', chest:'al pecho' } },
+  fil:{ all:'Lahat ng miyembro', one:'Isang miyembro', pick:'Pumili ng miyembrong ikukumpara',
+    comparing:'Ikinukumpara mo si', reach:'Umaabot ang ulo mo sa {part} ni {name}', reachAbove:'Mas mataas ang ulo mo kaysa ulo ni {name}',
+    parts:{ head:'tuktok ng ulo', forehead:'noo', eyes:'mata', nose:'ilong', mouth:'bibig', chin:'baba', neck:'leeg', shoulder:'balikat', chest:'dibdib' } },
+  ms:{ all:'Semua ahli', one:'Seorang ahli', pick:'Pilih ahli untuk dibandingkan',
+    comparing:'Anda membandingkan dengan', reach:'Kepala anda sampai ke {part} {name}', reachAbove:'Kepala anda lebih tinggi daripada kepala {name}',
+    parts:{ head:'atas kepala', forehead:'dahi', eyes:'mata', nose:'hidung', mouth:'mulut', chin:'dagu', neck:'leher', shoulder:'bahu', chest:'dada' } },
+  hi:{ all:'सभी सदस्य', one:'एक सदस्य', pick:'तुलना के लिए एक सदस्य चुनें',
+    comparing:'आप तुलना कर रहे हैं', reach:'आपके सिर की ऊँचाई {name} के {part} तक है', reachAbove:'आपका सिर {name} के सिर से ऊपर है',
+    parts:{ head:'सिर के ऊपर', forehead:'माथे', eyes:'आँखों', nose:'नाक', mouth:'मुँह', chin:'ठुड्डी', neck:'गर्दन', shoulder:'कंधे', chest:'छाती' } }
+};
+
+var CARD_UI = {
+  ar:{making:'جارٍ صنع بطاقتك… ♥',ready:'بطاقتك جاهزة ♥',share:'مشاركة',fullHint:'اضغط مطوّلًا على الصورة لحفظها ♥',fallback:'المشاركة غير متاحة هنا — اضغط مطوّلًا على الصورة لحفظها ثم انشرها يدويًا ♥'},
+  en:{making:'Making your card… ♥',ready:'Your card is ready ♥',share:'Share',fullHint:'Press and hold the image to save it ♥',fallback:'Sharing isn’t available here — press and hold the image to save it, then post it manually ♥'},
+  ko:{making:'카드 만드는 중… ♥',ready:'카드가 완성됐어요 ♥',share:'공유',fullHint:'이미지를 길게 눌러 저장하세요 ♥',fallback:'여기서는 공유할 수 없어요 — 이미지를 길게 눌러 저장한 뒤 직접 게시해 주세요 ♥'},
+  ja:{making:'カードを作成中… ♥',ready:'カードができました ♥',share:'シェア',fullHint:'画像を長押しして保存してね ♥',fallback:'ここではシェアできません — 画像を長押しして保存してから投稿してください ♥'},
+  zh:{making:'正在制作你的卡片… ♥',ready:'你的卡片做好了 ♥',share:'分享',fullHint:'长按图片保存 ♥',fallback:'这里无法分享 — 请长按图片保存后手动发布 ♥'},
+  fr:{making:'Création de ta carte… ♥',ready:'Ta carte est prête ♥',share:'Partager',fullHint:'Appuie longuement sur l’image pour l’enregistrer ♥',fallback:'Partage indisponible ici — appuie longuement sur l’image pour l’enregistrer, puis publie-la manuellement ♥'},
+  pt:{making:'Criando seu cartão… ♥',ready:'Seu cartão está pronto ♥',share:'Compartilhar',fullHint:'Pressione a imagem para salvá-la ♥',fallback:'Compartilhar não está disponível aqui — pressione a imagem para salvar e poste manualmente ♥'},
+  es:{making:'Creando tu tarjeta… ♥',ready:'Tu tarjeta está lista ♥',share:'Compartir',fullHint:'Mantén presionada la imagen para guardarla ♥',fallback:'Compartir no está disponible aquí: mantén presionada la imagen para guardarla y publícala manualmente ♥'},
+  fil:{making:'Ginagawa ang card mo… ♥',ready:'Handa na ang card mo ♥',share:'I-share',fullHint:'I-long press ang image para i-save ito ♥',fallback:'Hindi available ang share dito — i-long press ang image para i-save, tapos i-post nang manual ♥'},
+  ms:{making:'Sedang buat kad anda… ♥',ready:'Kad anda siap ♥',share:'Kongsi',fullHint:'Tekan lama gambar untuk menyimpannya ♥',fallback:'Perkongsian tidak tersedia di sini — tekan lama gambar untuk simpan, kemudian pos secara manual ♥'},
+  hi:{making:'आपका कार्ड बन रहा है… ♥',ready:'आपका कार्ड तैयार है ♥',share:'शेयर करें',fullHint:'इमेज को दबाकर रखकर सेव करें ♥',fallback:'यहाँ शेयर उपलब्ध नहीं है — इमेज दबाकर रखकर सेव करें, फिर खुद पोस्ट करें ♥'}
+};
+/* Optional name/username shown on the saved card in place of "You";
+   left empty, the card keeps the plain "You" label. */
+var USER_I18N = {
+  ar:{label:'اسمك أو اسم المستخدم (اختياري)', placeholder:'@username'},
+  en:{label:'Your name or username (optional)', placeholder:'@username'},
+  ko:{label:'이름 또는 사용자 이름 (선택 사항)', placeholder:'@username'},
+  ja:{label:'名前またはユーザー名（任意）', placeholder:'@username'},
+  zh:{label:'你的名字或用户名（可选）', placeholder:'@username'},
+  fr:{label:'Ton nom ou pseudo (facultatif)', placeholder:'@username'},
+  pt:{label:'Seu nome ou usuário (opcional)', placeholder:'@username'},
+  es:{label:'Tu nombre o usuario (opcional)', placeholder:'@username'},
+  fil:{label:'Pangalan o username mo (opsyonal)', placeholder:'@username'},
+  ms:{label:'Nama atau nama pengguna anda (pilihan)', placeholder:'@username'},
+  hi:{label:'आपका नाम या यूज़रनेम (वैकल्पिक)', placeholder:'@username'}
+};
+var lang = 'en', gender = 'female';
+/* Opens on the one-member comparison; switching to all members is
+   one tap on the toggle. */
+var mode = 'one', selectedId = 'tzuyu';
+var track = document.getElementById('track');
+var scroller = document.getElementById('scroller');
+var dashEl = document.getElementById('dashline');
+var slider = document.getElementById('slider');
+/* A simple white heart on the ONCE character's dress: one clean,
+   symmetric path feeding both the on-page SVG and the saved-card
+   canvas (Path2D), so they always match.
+   Heart box: x 4..96, y 4..88 (centre 50, 46). */
+var HEART = 'M50 86 C24 66 6 48 6 29 C6 15 16 5 29 5 ' +
+  'C39 5 47 11 50 19 C53 11 61 5 71 5 C84 5 94 15 94 29 ' +
+  'C94 48 76 66 50 86 Z';
+function heartSvg(cls){
+  return '<svg class="' + cls + '" viewBox="0 0 100 92" aria-hidden="true" focusable="false">' +
+    '<path d="' + HEART + '" fill="#fff"/></svg>';
+}
+var people = MEMBERS.concat([YOU]);
+var colNodes = {}, charNodes = {}, charWrapNodes = {};
+
+people.forEach(function(p){
+  var col = document.createElement('div');
+  col.className = 'col' + (p.id === 'you' ? ' you' : '');
+  col.style.setProperty('--c', p.c);
+  col.innerHTML =
+    '<span class="badge"></span>' +
+    '<div class="char-wrap"><div class="char' + (p.id === 'you' ? ' you' : '') + '">' +
+      '<div class="hairback"></div>' +
+      '<div class="headc"><div class="haircap"></div><div class="hairclip"></div><div class="cap"></div>' +
+        '<i class="eye l"></i><i class="eye r"></i>' +
+        '<i class="blush l"></i><i class="blush r"></i>' +
+        '<div class="mouth"></div></div>' +
+      '<div class="dress">' + heartSvg('dress-heart') + '</div>' +
+      '<div class="arm l"></div><div class="arm r"></div>' +
+      '<div class="shoes"><i></i><i></i></div>' +
+    '</div></div>' +
+    '<div class="label"><span class="nm"></span><span class="cm"></span></div>';
+  var ch = col.querySelector('.char');
+  ch.style.setProperty('--c', p.c);
+  ch.style.setProperty('--hair', p.hair);
+  if (p.skin) ch.style.setProperty('--skin', p.skin);
+  if (p.style) ch.classList.add('hair-' + p.style, p.fringe);
+  if (p.clip) {
+    ch.classList.add('has-clip', 'clip-' + p.clipSide);
+    if (p.clipFill) ch.classList.add('clip-fill');
+    ch.style.setProperty('--clip', p.clip);
+  }
+  if (p.id === 'dahyun') ch.querySelector('.dress').style.boxShadow = 'inset 0 0 0 3px #d9b98a';
+  colNodes[p.id] = col;
+  charNodes[p.id] = ch;
+  charWrapNodes[p.id] = col.querySelector('.char-wrap');
+});
+
+/* ----- one-member mode: picker chips + proportional duo figures ----- */
+var pickerEl = document.getElementById('picker');
+var pickNodes = {};
+MEMBERS.forEach(function(p){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'pick-chip';
+  b.style.setProperty('--c', p.c);
+  /* light representative colors need dark text when selected */
+  if (['#ffffff', '#a8c93a', '#f7b267', '#4fc3e8'].indexOf(p.c) >= 0)
+    b.classList.add('dark-text');
+  b.innerHTML = '<span class="dot"></span><span class="pn"></span>';
+  b.addEventListener('click', function(){ selectedId = p.id; render(); });
+  pickNodes[p.id] = b;
+  pickerEl.appendChild(b);
+});
+
+function makePerson(p, isYou){
+  var el = document.createElement('div');
+  el.className = 'person' + (isYou ? ' you' : '');
+  el.innerHTML =
+    '<div class="p-hairback"></div>' +
+    '<div class="p-neck"></div>' +
+    '<div class="p-legs"><i></i><i></i></div>' +
+    '<div class="p-torso">' + heartSvg('p-dress-heart') + '</div>' +
+    '<div class="p-arm l"></div><div class="p-arm r"></div>' +
+    '<div class="p-head"><div class="p-haircap"></div><div class="p-clip"></div>' +
+      '<div class="p-cap"></div>' +
+      '<i class="p-eye l"></i><i class="p-eye r"></i>' +
+      '<i class="p-blush l"></i><i class="p-blush r"></i>' +
+      '<div class="p-mouth"></div></div>' +
+    '<div class="p-shoes"><i></i><i></i></div>';
+  el.style.setProperty('--c', p.c);
+  el.style.setProperty('--hair', p.hair);
+  if (p.skin) el.style.setProperty('--skin', p.skin);
+  if (p.style) el.classList.add('hair-' + p.style, p.fringe);
+  if (p.clip) {
+    el.classList.add('has-clip', 'clip-' + p.clipSide);
+    if (p.clipFill) el.classList.add('clip-fill');
+    el.style.setProperty('--clip', p.clip);
+  }
+  if (p.id === 'dahyun') el.querySelector('.p-torso').style.boxShadow = 'inset 0 0 0 3px #d9b98a';
+  return el;
+}
+var duoMemberPerson = null, duoYouPerson = makePerson(YOU, true);
+document.getElementById('duoYouWrap').appendChild(duoYouPerson);
+
+function selectedMember(){
+  for (var i = 0; i < MEMBERS.length; i++)
+    if (MEMBERS[i].id === selectedId) return MEMBERS[i];
+  return MEMBERS[0];
+}
+/* Which part of her body your head-top level lands on, from the ratio
+   of the two heights (real landmarks: eyes ~94% of her height, chin
+   ~87%, shoulders ~82%, chest ~76%). */
+function reachPart(youCm, memberCm){
+  var r = youCm / memberCm;
+  if (r >= 1.03) return 'above';
+  if (r >= 0.995) return 'head';
+  if (r >= 0.965) return 'forehead';
+  if (r >= 0.935) return 'eyes';
+  if (r >= 0.905) return 'nose';
+  if (r >= 0.885) return 'mouth';
+  if (r >= 0.855) return 'chin';
+  if (r >= 0.83) return 'neck';
+  if (r >= 0.79) return 'shoulder';
+  return 'chest';
+}
+function reachText(member){
+  var M = MODE_I18N[lang] || MODE_I18N.en;
+  var part = reachPart(YOU.cm, member.cm);
+  if (part === 'above') return fill(M.reachAbove, { name: nameOf(member) });
+  return fill(M.reach, { name: nameOf(member), part: M.parts[part] });
+}
+
+function t(){ return I18N[lang]; }
+function fill(s, map){
+  return s.replace(/\{(\w+)\}/g, function(_, k){ return map[k] !== undefined ? map[k] : ''; });
+}
+function nameOf(p){
+  if (p.id === 'you') return gender === 'female' ? (t().youF || t().you) : (t().youM || t().you);
+  return p.names[lang] || p.names.latin;
+}
+function sortedPeople(){
+  return people.slice().sort(function(a, b){
+    if (a.cm !== b.cm) return a.cm - b.cm;
+    if (a.id === 'you') return 1;
+    if (b.id === 'you') return -1;
+    return 0;
+  });
+}
+function feetInches(cm){
+  var totalIn = cm / 2.54, ft = Math.floor(totalIn / 12);
+  var inch = Math.round(totalIn - ft * 12);
+  if (inch === 12) { ft++; inch = 0; }
+  return ft + "'" + inch + '"';
+}
+
+var LABEL_H = 64; /* label block + margin under the characters */
+/* True proportional scale for the full lineup, same idea as the duo:
+   one shared px-per-cm for everyone, tallest figure 272px. A 159 cm
+   member next to a 170 cm one is only ~18px shorter — nobody shrinks
+   to knee height. */
+var CHAR_BASE_H = 220, CHAR_BASE_W = 82;
+function pxFor(cm){
+  var maxCm = Math.max(170, YOU.cm);
+  return cm * 272 / maxCm;
+}
+
+/* Duo scene at a true scale: both figures get the same px-per-cm, and
+   each whole figure (head included) scales uniformly with her height,
+   so a 150 cm user next to 170 cm Tzuyu really tops out at her chin. */
+function renderDuo(){
+  var L = t(), member = selectedMember();
+  var maxCm = Math.max(member.cm, YOU.cm, 170);
+  var k = 330 / maxCm; /* px per cm, identical for both figures */
+  var mH = member.cm * k, yH = YOU.cm * k;
+
+  if (!duoMemberPerson || duoMemberPerson.dataset.id !== member.id){
+    duoMemberPerson = makePerson(member, false);
+    duoMemberPerson.dataset.id = member.id;
+    var wrap = document.getElementById('duoMemberWrap');
+    wrap.innerHTML = ''; wrap.appendChild(duoMemberPerson);
+  }
+  duoYouPerson.classList.toggle('male', gender !== 'female');
+
+  var mWrap = document.getElementById('duoMemberWrap');
+  var yWrap = document.getElementById('duoYouWrap');
+  mWrap.style.height = mH + 'px';
+  mWrap.style.width = Math.max(86, 124 * mH / 360) + 'px';
+  yWrap.style.height = yH + 'px';
+  yWrap.style.width = Math.max(86, 124 * yH / 360) + 'px';
+  duoMemberPerson.style.transform = 'translateX(-50%) scale(' + (mH / 360) + ')';
+  duoYouPerson.style.transform = 'translateX(-50%) scale(' + (yH / 360) + ')';
+
+  document.getElementById('duoMemberName').textContent = nameOf(member);
+  document.getElementById('duoMemberName').style.borderColor = member.c;
+  document.getElementById('duoMemberCm').textContent = member.cm + ' cm';
+  document.getElementById('duoYouName').textContent = nameOf(YOU);
+  document.getElementById('duoYouCm').textContent = YOU.cm + ' cm';
+
+  /* dashed line at your head-top level, dot where it meets her body */
+  var line = document.getElementById('duoLine');
+  line.style.bottom = (62 + yH) + 'px';
+  document.getElementById('duoTag').textContent = YOU.cm + ' cm';
+  var stage = document.getElementById('duoStage');
+  var mCol = document.getElementById('duoMemberCol');
+  function placeDot(){
+    if (stage.clientWidth === 0) return;
+    var sRect = stage.getBoundingClientRect();
+    var mRect = mCol.getBoundingClientRect();
+    var lRect = line.getBoundingClientRect();
+    var dotX = mRect.left + mRect.width / 2 - sRect.left;
+    document.getElementById('duoDot').style.left =
+      (dotX - (lRect.left - sRect.left)) + 'px';
+  }
+  placeDot();
+  setTimeout(placeDot, 420); /* again after the width transition settles */
+
+  /* ruler ticks every 10 cm on the same px-per-cm scale */
+  var ruler = document.getElementById('duoRuler');
+  ruler.innerHTML = '';
+  for (var cm = 120; cm <= maxCm; cm += 10){
+    var tick = document.createElement('div');
+    tick.className = 'tick';
+    tick.style.bottom = (cm * k) + 'px';
+    tick.innerHTML = '<span>' + cm + '</span>';
+    ruler.appendChild(tick);
+  }
+
+  var diff = member.cm - YOU.cm;
+  document.getElementById('duoDiff').textContent =
+    diff === 0 ? fill(L.diffSame, {}) + ' — ' + member.cm + ' cm'
+    : fill(diff > 0 ? L.diffTaller : L.diffShorter,
+           { name: nameOf(member), x: Math.abs(diff) });
+  document.getElementById('duoReach').textContent = reachText(member);
+}
+
+function render(){
+  var L = t(), f = gender === 'female';
+  YOU.cm = parseInt(slider.value, 10);
+
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  document.documentElement.dir = L.dir;
+
+  people.forEach(function(p){
+    var h = pxFor(p.cm);
+    charWrapNodes[p.id].style.height = h + 'px';
+    charWrapNodes[p.id].style.width = (CHAR_BASE_W * h / CHAR_BASE_H) + 'px';
+    charNodes[p.id].style.transform =
+      'translateX(-50%) scale(' + (h / CHAR_BASE_H) + ')';
+  });
+  dashEl.style.bottom = (LABEL_H + pxFor(YOU.cm)) + 'px';
+  document.getElementById('dashTag').textContent = YOU.cm + ' cm';
+
+  sortedPeople().forEach(function(p){ track.appendChild(colNodes[p.id]); });
+
+  var byDiff = MEMBERS.slice().sort(function(a, b){
+    var d = Math.abs(a.cm - YOU.cm) - Math.abs(b.cm - YOU.cm);
+    return d !== 0 ? d : a.cm - b.cm;
+  });
+  var closest = byDiff[0];
+  people.forEach(function(p){
+    colNodes[p.id].classList.toggle('closest', p.id === closest.id);
+    colNodes[p.id].querySelector('.badge').textContent =
+      p.id === 'you' ? L.badgeYou : L.badgeClosest;
+    colNodes[p.id].querySelector('.nm').textContent = nameOf(p);
+    colNodes[p.id].querySelector('.cm').textContent = p.cm + ' cm';
+  });
+  charNodes.you.classList.toggle('male', !f);
+
+  var M = MODE_I18N[lang] || MODE_I18N.en;
+  var heroMember = mode === 'one' ? selectedMember() : closest;
+  document.getElementById('kicker').innerHTML = L.kicker;
+  document.getElementById('lead').textContent =
+    mode === 'one' ? M.comparing
+    : closest.cm === YOU.cm ? L.same : L.closest;
+  document.getElementById('closestName').textContent = nameOf(heroMember);
+  var diff = heroMember.cm - YOU.cm;
+  document.getElementById('matchMeta').textContent =
+    heroMember.names.latin + ' · ' + heroMember.cm + ' cm — ' +
+    (diff === 0 ? L.diffSame
+      : fill(diff > 0 ? L.diffTaller : L.diffShorter,
+             { name: nameOf(heroMember), x: Math.abs(diff) }));
+  /* In one-member mode the hero stays uncluttered: no head-reach line
+     here (it still appears under the duo figures and on the saved
+     card). All-members mode keeps its "also close" line. */
+  var alsoEl = document.getElementById('also');
+  alsoEl.style.display = mode === 'one' ? 'none' : '';
+  alsoEl.textContent = mode === 'one' ? '' : fill(L.also, {
+        a: nameOf(byDiff[1]), ac: byDiff[1].cm, b: nameOf(byDiff[2]), bc: byDiff[2].cm
+      });
+
+  var shorter = MEMBERS.filter(function(m){ return m.cm < YOU.cm; }).length;
+  var tallerKey = shorter === 0 ? 'shorterAll' : shorter === 9 ? 'tallerAll' : 'tallerThan';
+  var tallerStr = L[tallerKey + (f ? 'F' : 'M')] || L[tallerKey];
+  document.getElementById('chipTaller').textContent = fill(tallerStr, { n: shorter });
+
+  var tz = MEMBERS[0], ch = MEMBERS[MEMBERS.length - 1];
+  var gapT = YOU.cm - tz.cm, gapS = YOU.cm - ch.cm;
+  document.getElementById('chipTallest').textContent =
+    gapT === 0 ? fill(L.gapTsame, { name: nameOf(tz) })
+    : gapT > 0 ? fill(L.gapTabove, { name: nameOf(tz), x: gapT })
+    : fill(L.gapT, { name: nameOf(tz), x: -gapT });
+  document.getElementById('chipShortest').textContent =
+    gapS === 0 ? fill(L.gapSsame, { name: nameOf(ch) })
+    : gapS < 0 ? fill(L.gapSbelow, { name: nameOf(ch), x: -gapS })
+    : fill(L.gapS, { name: nameOf(ch), x: gapS });
+
+  document.getElementById('btnAll').textContent = M.all;
+  document.getElementById('btnOne').textContent = M.one;
+  document.getElementById('btnAll').classList.toggle('on', mode === 'all');
+  document.getElementById('btnOne').classList.toggle('on', mode === 'one');
+  document.getElementById('stageCard').classList.toggle('one', mode === 'one');
+  MEMBERS.forEach(function(p){
+    pickNodes[p.id].querySelector('.pn').textContent = nameOf(p);
+    pickNodes[p.id].classList.toggle('on', p.id === selectedId);
+    pickNodes[p.id].setAttribute('aria-pressed', p.id === selectedId ? 'true' : 'false');
+    pickNodes[p.id].setAttribute('aria-label', nameOf(p) + ' ' + p.cm + ' cm');
+  });
+  document.getElementById('swipeHint').textContent = mode === 'one'
+    ? ((f ? M.pickF : M.pickM) || M.pick)
+    : L.swipe + ' ↔';
+  if (mode === 'one') renderDuo();
+  document.getElementById('btnFemale').textContent = L.female;
+  document.getElementById('btnMale').textContent = L.male;
+  document.getElementById('heightLabel').textContent = L.yourHeight;
+  document.getElementById('heightNow').innerHTML =
+    feetInches(YOU.cm) + ' <small>·</small> ' + YOU.cm + ' <small>cm</small>';
+  slider.style.setProperty('--fill', ((YOU.cm - 130) / 80 * 100) + '%');
+  slider.setAttribute('aria-label', L.yourHeight);
+  document.getElementById('cardBtn').textContent =
+    (f ? L.makeCardF : L.makeCardM) || L.makeCard;
+  var U = USER_I18N[lang] || USER_I18N.en;
+  document.getElementById('usernameLabel').textContent = U.label;
+  var usernameInput = document.getElementById('usernameInput');
+  usernameInput.placeholder = U.placeholder;
+  usernameInput.setAttribute('aria-label', U.label);
+}
+
+function centerYou(smooth){
+  if (mode !== 'all') return;
+  var col = colNodes.you;
+  var target = col.offsetLeft - (scroller.clientWidth - col.offsetWidth) / 2;
+  scroller.scrollTo({ left: Math.max(0, target), behavior: smooth ? 'smooth' : 'auto' });
+}
+
+var centerTimer = null;
+function queueCenter(){
+  if (mode !== 'all') return;
+  clearTimeout(centerTimer);
+  centerTimer = setTimeout(function(){ centerYou(true); }, 420);
+}
+document.getElementById('btnAll').addEventListener('click', function(){
+  mode = 'all'; render(); centerYou(true);
+});
+document.getElementById('btnOne').addEventListener('click', function(){
+  mode = 'one'; render();
+});
+/* tapping a member in the full lineup jumps into her one-on-one view */
+MEMBERS.forEach(function(p){
+  colNodes[p.id].addEventListener('click', function(){
+    if (mode !== 'all' || dragMoved) return;
+    selectedId = p.id; mode = 'one'; render();
+  });
+});
+
+slider.addEventListener('input', function(){ render(); queueCenter(); });
+document.getElementById('minus').addEventListener('click', function(){
+  slider.value = Math.max(130, parseInt(slider.value, 10) - 1); render(); queueCenter();
+});
+document.getElementById('plus').addEventListener('click', function(){
+  slider.value = Math.min(210, parseInt(slider.value, 10) + 1); render(); queueCenter();
+});
+var btnF = document.getElementById('btnFemale'), btnM = document.getElementById('btnMale');
+btnF.addEventListener('click', function(){
+  gender = 'female'; btnF.classList.add('on'); btnM.classList.remove('on'); render();
+});
+btnM.addEventListener('click', function(){
+  gender = 'male'; btnM.classList.add('on'); btnF.classList.remove('on'); render();
+});
+document.getElementById('langSel').addEventListener('change', function(e){
+  lang = e.target.value; render(); centerYou(true);
+});
+
+/* drag to scroll with mouse */
+var dragMoved = false;
+(function(){
+  var down = false, startX = 0, startL = 0;
+  scroller.addEventListener('pointerdown', function(e){
+    if (e.pointerType !== 'mouse') return;
+    down = true; dragMoved = false; startX = e.clientX; startL = scroller.scrollLeft;
+    scroller.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!down) return;
+    if (Math.abs(e.clientX - startX) > 6) dragMoved = true;
+    scroller.scrollLeft = startL - (e.clientX - startX);
+  });
+  window.addEventListener('pointerup', function(){
+    down = false; scroller.classList.remove('dragging');
+    setTimeout(function(){ dragMoved = false; }, 50);
+  });
+})();
+
+/* ---------- height card (canvas PNG, current language) ---------- */
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* Draws the same white heart on the saved card, centred at
+   (cx, cy) with the given width, with a soft pink shadow. */
+function drawHeart(ctx, cx, cy, w){
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(w / 100, w / 100);
+  ctx.translate(-50, -46);
+  ctx.shadowColor = 'rgba(194,24,91,.3)';
+  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = 1;
+  ctx.fillStyle = '#fff';
+  ctx.fill(new Path2D(HEART));
+  ctx.restore();
+}
+
+function makeCardCanvas(){
+  var L = t(), f = gender === 'female';
+  /* All-members card is wide landscape (1600x960, ten 160px columns so
+     long names never touch); the one-member card is portrait 4:5
+     (1080x1350) so the two figures can stand tall side by side. */
+  var duoCard = mode === 'one';
+  var W = duoCard ? 1080 : 1600, H = duoCard ? 1350 : 960;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  var font = function(w, size){
+    return w + ' ' + size + 'px "Baloo 2", Cairo, system-ui, sans-serif';
+  };
+  /* shrink the font until the text fits maxW — names can never overlap */
+  function setFit(text, weight, size, maxW, minSize){
+    ctx.font = font(weight, size);
+    while (size > (minSize || 18) && ctx.measureText(text).width > maxW){
+      size -= 2; ctx.font = font(weight, size);
+    }
+    return size;
+  }
+
+  var bg = ctx.createLinearGradient(0, 0, W * 0.55, H);
+  bg.addColorStop(0, '#d9f2ff'); bg.addColorStop(0.45, '#e4f7ea');
+  bg.addColorStop(0.8, '#fff1d6'); bg.addColorStop(1, '#ffe3c2');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(38,150,140,.15)';
+  for (var gx = 28; gx < W; gx += 54)
+    for (var gy = 28; gy < H; gy += 54){
+      ctx.beginPath(); ctx.arc(gx, gy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  /* The all-members saved card is a group photo: its header stays
+     compact (title + group line only, no closest-member text), so
+     the lineup below can stand taller. */
+  roundRect(ctx, 44, 38, W - 88, duoCard ? 314 : 190, 44); ctx.fill();
+
+  var byDiff = MEMBERS.slice().sort(function(a, b){
+    var d = Math.abs(a.cm - YOU.cm) - Math.abs(b.cm - YOU.cm);
+    return d !== 0 ? d : a.cm - b.cm;
+  });
+  var closest = mode === 'one' ? selectedMember() : byDiff[0];
+  var M = MODE_I18N[lang] || MODE_I18N.en;
+  ctx.textAlign = 'center';
+  ctx.direction = L.dir;
+  ctx.fillStyle = 'rgba(255,160,90,.45)'; ctx.font = font(800, 36);
+  ctx.fillText('♥', 104, 102); ctx.fillText('♥', W - 104, 102);
+
+  var kicker = L.kicker.replace(/<[^>]+>/g, '');
+  ctx.fillStyle = '#d96c2c'; setFit(kicker, 800, duoCard ? 36 : 46, W - 280);
+  ctx.fillText(kicker, W / 2, duoCard ? 98 : 112);
+  if (duoCard){
+    /* One-member card only: who you're comparing with. The saved
+       all-members card names no specific member at the top. */
+    var lead = M.comparing;
+    ctx.fillStyle = '#7a5a4a'; setFit(lead, 700, 40, W - 240);
+    ctx.fillText(lead, W / 2, 150);
+    var nameGrad = ctx.createLinearGradient(W / 2 - 280, 0, W / 2 + 280, 0);
+    nameGrad.addColorStop(0, '#f59e6c'); nameGrad.addColorStop(0.6, '#ff5fa2'); nameGrad.addColorStop(1, '#e91e7f');
+    ctx.fillStyle = nameGrad; setFit(nameOf(closest), 900, 96, W - 320);
+    ctx.fillText(nameOf(closest), W / 2, 246);
+    var diff = closest.cm - YOU.cm;
+    var meta = closest.names.latin + ' · ' + closest.cm + ' cm — ' +
+      (diff === 0 ? L.diffSame
+        : fill(diff > 0 ? L.diffTaller : L.diffShorter,
+               { name: nameOf(closest), x: Math.abs(diff) }));
+    ctx.fillStyle = '#c2185b'; setFit(meta, 800, 36, W - 200);
+    ctx.fillText(meta, W / 2, 294);
+  }
+  var taller = mode === 'one' ? reachText(closest)
+    : document.getElementById('chipTaller').textContent;
+  ctx.fillStyle = duoCard ? '#6b4252' : '#c2185b';
+  setFit(taller, 800, duoCard ? 34 : 40, W - 200);
+  ctx.fillText(taller, W / 2, duoCard ? 336 : 174);
+
+  /* characters across the wide strip; in one-member mode just the two
+     of you, side by side at a true px-per-cm scale */
+  var duo = mode === 'one';
+  var order;
+  if (duo){
+    order = [closest, YOU];
+  } else {
+    /* Saved group card: ONCE stands in her correct place by height
+       among the members sorted shortest-to-tallest — wherever her
+       height falls in the row — so her true height reads against
+       the members beside her. */
+    order = sortedPeople();
+  }
+  /* optional username: shown on the saved card instead of "You"
+     only when the user typed one */
+  var username = document.getElementById('usernameInput').value.trim();
+  var stripY = duo ? H - 175 : 798, colW = W / 10;
+  function cxFor(i){ return duo ? W / 2 + (i === 0 ? -175 : 175) : colW * i + colW / 2; }
+  function cpx(cm){
+    if (duo) return cm * 770 / Math.max(170, closest.cm, YOU.cm);
+    /* one true px-per-cm scale for everyone on the group card:
+       tallest figure 520px under the compact header */
+    return cm * 520 / Math.max(170, YOU.cm);
+  }
+
+  ctx.strokeStyle = 'rgba(233,30,127,.55)'; ctx.lineWidth = 5; ctx.setLineDash([16, 12]);
+  ctx.beginPath();
+  ctx.moveTo(36, stripY - cpx(YOU.cm)); ctx.lineTo(W - 36, stripY - cpx(YOU.cm));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  var hairLen = { long: 152, medium: 114, bob: 94, short: 80 };
+  var hairWid = { long: 80, medium: 81, bob: 84, short: 76 };
+
+  /* Duo card figures use the same proportional design as the on-page
+     duo (base 360 tall: chin ~86%, shoulders ~83%), scaled uniformly. */
+  function drawDuoPerson(p, cx, h){
+    var isYou = p.id === 'you';
+    ctx.save(); ctx.translate(cx, stripY); ctx.scale(h / 360, h / 360);
+    var skin = isYou ? '#ff8fab' : p.skin;
+    if (!(isYou && !f)){
+      var hl = { long: 168, medium: 118, bob: 92, short: 78 }[isYou ? 'long' : p.style];
+      var hw = { long: 66, medium: 67, bob: 70, short: 64 }[isYou ? 'long' : p.style];
+      ctx.fillStyle = isYou ? '#f06292' : p.hair;
+      roundRect(ctx, -hw / 2, -358, hw, hl, 30); ctx.fill();
+    }
+    ctx.fillStyle = skin;
+    roundRect(ctx, -8, -314, 17, 20, 6); ctx.fill(); /* neck */
+    var legGrad = ctx.createLinearGradient(0, -174, 0, -16);
+    legGrad.addColorStop(0, '#ffb37e'); legGrad.addColorStop(1, '#ff7eb0');
+    ctx.fillStyle = isYou ? legGrad : p.skin;
+    roundRect(ctx, -24, -174, 19, 160, 8); ctx.fill();
+    roundRect(ctx, 5, -174, 19, 160, 8); ctx.fill();
+    var torsoGrad = ctx.createLinearGradient(0, -300, 0, -168);
+    torsoGrad.addColorStop(0, '#ffb37e'); torsoGrad.addColorStop(1, '#ff5fa2');
+    ctx.fillStyle = isYou ? torsoGrad : p.c;
+    ctx.beginPath();
+    ctx.moveTo(-28, -300); ctx.lineTo(28, -300);
+    ctx.lineTo(39, -168); ctx.lineTo(-39, -168); ctx.closePath(); ctx.fill();
+    if (p.id === 'dahyun'){ ctx.strokeStyle = '#d9b98a'; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath(); ctx.ellipse(0, -300, 15, 7, 0, 0, Math.PI); ctx.fill();
+    if (isYou) drawHeart(ctx, 0, -234, 40);
+    [-1, 1].forEach(function(side){
+      ctx.save(); ctx.translate(side * 37, -294); ctx.rotate(side * -0.16);
+      ctx.fillStyle = isYou ? '#ff7eb0' : p.c;
+      roundRect(ctx, -7.5, 0, 15, 96, 7); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(0, 100, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    var headGrad = ctx.createLinearGradient(0, -360, 0, -306);
+    headGrad.addColorStop(0, '#ffc79b'); headGrad.addColorStop(1, '#ff5fa2');
+    ctx.fillStyle = isYou ? headGrad : p.skin;
+    ctx.beginPath(); ctx.arc(0, -333, 27, 0, Math.PI * 2); ctx.fill();
+    if (isYou && !f){
+      ctx.fillStyle = '#ffb37e';
+      ctx.beginPath(); ctx.arc(0, -339, 29, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-29, -343, 58, 8);
+    } else {
+      ctx.fillStyle = isYou ? '#f06292' : p.hair;
+      ctx.beginPath(); ctx.arc(0, -335, 27, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.fillRect(-27, -337, 54, 9);
+      if (!isYou && p.fringe === 'bangs') ctx.fillRect(-26, -339, 52, 15);
+      else if (!isYou && p.fringe === 'parted'){
+        ctx.fillStyle = p.skin;
+        ctx.beginPath(); ctx.ellipse(0, -331, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!isYou && p.clip){
+        ctx.save();
+        ctx.translate(p.clipSide === 'r' ? 24 : -24, -342);
+        ctx.rotate(p.clipSide === 'r' ? 0.42 : -0.42);
+        ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 9, 0, 0, Math.PI * 2);
+        if (p.clipFill){ ctx.fillStyle = p.clip; ctx.fill(); }
+        else { ctx.strokeStyle = p.clip; ctx.lineWidth = 4; ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+    [-10, 10].forEach(function(dx){
+      ctx.fillStyle = isYou ? '#fff' : '#3a2430';
+      ctx.beginPath(); ctx.ellipse(dx, -319, 3.2, 4.7, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = isYou ? '#fff' : '#c05a6e'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, -314, 7, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+    ctx.fillStyle = isYou ? 'rgba(255,255,255,.5)' : 'rgba(255,120,150,.55)';
+    [-17, 17].forEach(function(dx){
+      ctx.beginPath(); ctx.ellipse(dx, -312, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, -27, -12, 23, 12, 6); ctx.fill();
+    roundRect(ctx, 4, -12, 23, 12, 6); ctx.fill();
+    ctx.restore();
+  }
+
+  order.forEach(function(p, i){
+    var cx = cxFor(i), h = cpx(p.cm);
+    if (duo){ drawDuoPerson(p, cx, h); return; }
+    /* draw in local coords (ground at y=0, base design 400 tall)
+       scaled uniformly, so the whole figure incl. head scales with
+       real height on the shared px-per-cm scale */
+    var sc = h / 400, top = -400;
+    ctx.save(); ctx.translate(cx, stripY); ctx.scale(sc, sc);
+    var isYou = p.id === 'you';
+    var headR = 34, dressW = 86, dressTop = top + headR * 1.7;
+    /* hair behind the body, length per member (SIGNAL cards) */
+    if (!(isYou && !f)){
+      var st = isYou ? 'long' : p.style;
+      ctx.fillStyle = isYou ? '#f06292' : p.hair;
+      roundRect(ctx, 0 - hairWid[st] / 2, top + 2, hairWid[st], hairLen[st], 38);
+      ctx.fill();
+    }
+    /* dress */
+    var dressGrad = null;
+    if (isYou){
+      dressGrad = ctx.createLinearGradient(0, dressTop, 0, 0);
+      dressGrad.addColorStop(0, '#ffb37e'); dressGrad.addColorStop(1, '#ff5fa2');
+    }
+    ctx.fillStyle = isYou ? dressGrad : p.c;
+    ctx.beginPath();
+    ctx.moveTo(0 - dressW * 0.34, dressTop);
+    ctx.lineTo(0 + dressW * 0.34, dressTop);
+    ctx.quadraticCurveTo(0 + dressW * 0.52, 0 - 26, 0 + dressW * 0.5, 0 - 8);
+    ctx.quadraticCurveTo(0, 0 + 6, 0 - dressW * 0.5, 0 - 8);
+    ctx.quadraticCurveTo(0 - dressW * 0.52, 0 - 26, 0 - dressW * 0.34, dressTop);
+    ctx.closePath(); ctx.fill();
+    if (p.id === 'dahyun'){
+      ctx.strokeStyle = '#d9b98a'; ctx.lineWidth = 4; ctx.stroke();
+    }
+    /* collar + heart */
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath(); ctx.ellipse(0, dressTop + 4, 18, 9, 0, 0, Math.PI); ctx.fill();
+    if (isYou) drawHeart(ctx, 0, dressTop + (0 - dressTop) * 0.52, 46);
+    /* head: members light skin, user gradient (no skin tone) */
+    if (isYou){
+      var headGrad = ctx.createLinearGradient(0, top, 0, top + headR * 2);
+      headGrad.addColorStop(0, '#ffc79b'); headGrad.addColorStop(1, '#ff5fa2');
+      ctx.fillStyle = headGrad;
+    } else {
+      ctx.fillStyle = p.skin;
+    }
+    ctx.beginPath(); ctx.arc(0, top + headR, headR, 0, Math.PI * 2); ctx.fill();
+    /* hair cap: straight fringe or centre parting, plus the oval clip */
+    if (isYou && !f){
+      ctx.fillStyle = '#ffb37e';
+      ctx.beginPath(); ctx.arc(0, top + headR - 6, headR + 2, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(0 - headR - 2, top + headR - 10, (headR + 2) * 2, 9);
+    } else {
+      ctx.fillStyle = isYou ? '#f06292' : p.hair;
+      ctx.beginPath(); ctx.arc(0, top + headR - 2, headR, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.fillRect(0 - headR, top + headR - 6, headR * 2, 10);
+      if (!isYou && p.fringe === 'bangs'){
+        ctx.fillRect(0 - headR + 1, top + headR - 8, headR * 2 - 2, 14);
+      } else if (!isYou && p.fringe === 'parted'){
+        ctx.fillStyle = p.skin;
+        ctx.beginPath();
+        ctx.ellipse(0, top + headR + 3, 21, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!isYou && p.clip){
+        ctx.save();
+        ctx.translate(0 + (p.clipSide === 'r' ? headR - 3 : -(headR - 3)),
+                      top + headR - 9);
+        ctx.rotate(p.clipSide === 'r' ? 0.42 : -0.42);
+        ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 10.5, 0, 0, Math.PI * 2);
+        if (p.clipFill){ ctx.fillStyle = p.clip; ctx.fill(); }
+        else { ctx.strokeStyle = p.clip; ctx.lineWidth = 5; ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+    /* face */
+    [-13, 13].forEach(function(dx){
+      ctx.fillStyle = isYou ? '#fff' : '#3a2430';
+      ctx.beginPath(); ctx.ellipse(0 + dx, top + headR + 11, 4.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = isYou ? '#fff' : '#c05a6e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, top + headR + 17, 8, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+    ctx.fillStyle = isYou ? 'rgba(255,255,255,.5)' : 'rgba(255,120,150,.55)';
+    [-22, 22].forEach(function(dx){
+      ctx.beginPath(); ctx.ellipse(0 + dx, top + headR + 19, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    /* shoes */
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, 0 - 25, 0 - 4, 21, 11, 6); ctx.fill();
+    roundRect(ctx, 0 + 4, 0 - 4, 21, 11, 6); ctx.fill();
+      ctx.restore();
+  });
+
+  /* One-member card only: the same cm ruler as the on-page duo,
+     ticks every 10 cm on the figures' own px-per-cm scale, down
+     the left side of the saved image. */
+  if (duo){
+    var rulerMax = Math.max(170, closest.cm, YOU.cm);
+    ctx.save();
+    ctx.direction = 'ltr'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#2f7f73'; ctx.font = font(800, 28);
+    ctx.strokeStyle = 'rgba(47,127,115,.45)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (var rcm = 120; rcm <= rulerMax; rcm += 10){
+      var ry = stripY - cpx(rcm);
+      ctx.beginPath(); ctx.moveTo(142, ry); ctx.lineTo(174, ry); ctx.stroke();
+      ctx.fillText(rcm + '', 130, ry + 10);
+    }
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.direction = L.dir;
+  }
+
+  order.forEach(function(p, i){
+    var cx = cxFor(i);
+    var label = (p.id === 'you' && username) ? username : nameOf(p);
+    var maxLabelW = duo ? 330 : colW - 14;
+    ctx.fillStyle = p.id === 'you' ? '#e91e7f' : '#7a3049';
+    setFit(label, 800, duo ? 50 : 31, maxLabelW, duo ? 20 : 12);
+    if (ctx.measureText(label).width > maxLabelW){
+      var chars = Array.from(label);
+      while (chars.length > 1 &&
+             ctx.measureText(chars.join('') + '…').width > maxLabelW)
+        chars.pop();
+      label = chars.join('') + '…';
+    }
+    if (p.id === 'you' && username)
+      ctx.direction = /[\u0590-\u08FF]/.test(username) ? 'rtl' : 'ltr';
+    ctx.fillText(label, cx, stripY + 54);
+    ctx.direction = L.dir;
+    ctx.fillStyle = '#c2185b'; ctx.font = font(900, 32); ctx.direction = 'ltr';
+    ctx.fillText(p.cm + '', cx, stripY + 96);
+    ctx.direction = L.dir;
+  });
+  var footer = L.yourHeight + ': ' + YOU.cm + ' cm · TWICE ♥ ONCE';
+  ctx.fillStyle = '#7a6a5a'; setFit(footer, 700, 30, W - 240);
+  ctx.fillText(footer, W / 2, H - 28);
+
+  return cv;
+}
+
+
+var cardBlob = null, cardDataUrl = null, cardObjectUrl = null, toastTimer = null;
+function showToast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3200);
+}
+function cardFileName(){ return 'twice-height-card-' + YOU.cm + 'cm.png'; }
+function dataUrlToBlob(dataUrl){
+  var parts = dataUrl.split(','), mime = parts[0].match(/:(.*?);/)[1];
+  var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+/* Saving the card: the image is a real <img> fed from a blob: URL of
+   the PNG, with nothing layered over it and no context-menu
+   prevention, so press-and-hold offers the browser's own Save
+   Image. Some in-app WebViews show no long-press image menu at
+   all (and fire no contextmenu either); for those, a held touch
+   that produced no contextmenu opens the system share sheet with
+   the image file instead, whose Save Image puts it in Photos.
+   The Share button below the image is the same sheet, for posting
+   to X. No success toast: the page cannot know a save landed. */
+function openFullView(){
+  document.getElementById('fullView').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeFullView(){
+  document.getElementById('fullView').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function cardFile(){
+  try { return new File([cardBlob], cardFileName(), { type: 'image/png' }); }
+  catch (e) { return null; }
+}
+function shareText(){
+  var L = t();
+  var byDiff = MEMBERS.slice().sort(function(a, b){
+    var d = Math.abs(a.cm - YOU.cm) - Math.abs(b.cm - YOU.cm);
+    return d !== 0 ? d : a.cm - b.cm;
+  });
+  if (mode !== 'one'){
+    /* group card: no specific member named, same as the image */
+    return L.kicker.replace(/<[^>]+>/g, '') + ' · ' +
+      document.getElementById('chipTaller').textContent + ' #TWICE #ONCE';
+  }
+  var closest = selectedMember();
+  return L.kicker.replace(/<[^>]+>/g, '') + ' ' + nameOf(closest) +
+    ' (' + closest.cm + ' cm) · ' + reachText(closest) + ' #TWICE #ONCE';
+}
+function shareCard(){
+  var ui = CARD_UI[lang] || CARD_UI.en;
+  var file = cardFile();
+  var payload = null;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    payload = { files: [file], title: 'TWICE Height Match', text: shareText() };
+  } else if (navigator.share) {
+    payload = { title: 'TWICE Height Match', text: shareText() };
+  }
+  if (!payload) { showToast(ui.fallback); return; }
+  navigator.share(payload).catch(function(err){
+    /* AbortError = the user closed the share sheet herself. */
+    if (err && err.name === 'AbortError') return;
+    showToast(ui.fallback);
+  });
+}
+document.getElementById('cardBtn').addEventListener('click', function(){
+  var btn = this, ui = CARD_UI[lang] || CARD_UI.en;
+  var original = btn.textContent;
+  btn.disabled = true; btn.textContent = ui.making;
+  /* let the button feedback paint before the (fast) canvas work */
+  requestAnimationFrame(function(){ setTimeout(function(){
+    try {
+      cardDataUrl = makeCardCanvas().toDataURL('image/png');
+      cardBlob = dataUrlToBlob(cardDataUrl);
+      if (cardObjectUrl) URL.revokeObjectURL(cardObjectUrl);
+      cardObjectUrl = URL.createObjectURL(cardBlob);
+      btn.disabled = false; btn.textContent = original;
+      document.getElementById('fullHint').textContent = ui.fullHint;
+      document.getElementById('fullShareBtn').textContent = ui.share;
+      var fullImg = document.getElementById('fullImg');
+      /* A blob: URL, like a real image file, so the browser's
+         press-and-hold menu offers to save it. */
+      fullImg.src = cardObjectUrl; fullImg.alt = ui.ready;
+      openFullView();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = original;
+      showToast(ui.fallback);
+    }
+  }, 30); });
+});
+document.getElementById('fullShareBtn').addEventListener('click', shareCard);
+/* No Close button: tapping anywhere outside the image dismisses. */
+document.getElementById('fullView').addEventListener('click', function(e){
+  if (e.target.id !== 'fullImg' && e.target.id !== 'fullShareBtn') closeFullView();
+});
+/* Long-press fallback for WebViews with no image menu: if a held
+   touch fires no contextmenu (the native menu taking over), open
+   the share sheet with the file so Save Image is offered. The
+   native menu is never prevented. */
+(function(){
+  var img = document.getElementById('fullImg');
+  var timer = null, startX = 0, startY = 0;
+  function cancel(){ if (timer) { clearTimeout(timer); timer = null; } }
+  img.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) { cancel(); return; }
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    cancel();
+    timer = setTimeout(function(){
+      timer = null;
+      if (navigator.vibrate) navigator.vibrate(10);
+      shareCard();
+    }, 650);
+  }, { passive: true });
+  img.addEventListener('touchmove', function(e){
+    if (Math.abs(e.touches[0].clientX - startX) > 12 ||
+        Math.abs(e.touches[0].clientY - startY) > 12) cancel();
+  }, { passive: true });
+  img.addEventListener('touchend', cancel);
+  img.addEventListener('touchcancel', cancel);
+  img.addEventListener('contextmenu', cancel);
+})();
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeFullView();
+});
+
+render();
+requestAnimationFrame(function(){ centerYou(false); });
+</script>
+</body>
+</html>
